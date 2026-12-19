@@ -372,6 +372,9 @@ body[data-studio="bot"] #studio-bot{display:block}
   padding:13px 26px;border-radius:14px;font-weight:900;font-size:15.5px;min-height:50px;
 }
 .dlBtn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;border:none}
+.vidActions{width:min(760px,100%);margin-inline:auto}
+#vidDownload{flex:1 1 100%;padding:17px 26px;font-size:19px;border-radius:16px;box-shadow:0 6px 22px rgba(230,196,118,.3)}
+#vidShare,#vidAgain{flex:1 1 150px}
 .againBtn{background:transparent;border:1px solid var(--line);color:var(--text)}
 .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .uploadBox{
@@ -700,8 +703,9 @@ body[data-studio="bot"] #studio-bot{display:block}
       <div class="taskStatus" id="vidStatus"><span class="spin"></span><span class="txt"></span><button type="button" class="cancel">בטל</button><button type="button" class="retry" style="display:none">נסה שוב</button></div>
       <div class="resultBox" id="vidResult">
         <video id="vidPlayer" controls playsinline></video>
-        <div class="resultActions">
-          <button class="dlBtn" id="vidDownload" type="button">הורד MP4</button>
+        <div class="resultActions vidActions">
+          <button class="dlBtn" id="vidDownload" type="button">הורד סרטון</button>
+          <button class="againBtn" id="vidShare" type="button" style="display:none">שיתוף / שמירה</button>
           <button class="againBtn" id="vidAgain" type="button">סרטון נוסף</button>
         </div>
       </div>
@@ -1713,7 +1717,7 @@ function friendlyErr(e){
 }
 
 /* ---------- video studio ---------- */
-var vidTask={cancelled:false, ctrl:null, running:false, url:null, title:""};
+var vidTask={cancelled:false, ctrl:null, running:false, url:null, blob:null, ext:"mp4", title:""};
 var vidDur=makeChips("vidDurRow",[{label:"6 שניות",value:6},{label:"10 שניות",value:10},{label:"15 שניות",value:15}],6);
 var vidAspect=makeChips("vidAspectRow",[{label:"רחב 16:9",value:"16:9"},{label:"לסטורי 9:16",value:"9:16"},{label:"ריבוע 1:1",value:"1:1"}],"16:9");
 var vidUI=taskUI("vid");
@@ -1818,7 +1822,8 @@ async function makeLocalVideo(prompt){
   var ctx=canvas.getContext("2d");
   var durSec=Math.max(5, Math.min(Number(vidDur.get())||6, 10));
   var stream=canvas.captureStream(30);
-  var mimes=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"];
+  var mimes=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1","video/mp4",
+             "video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
   var mime="";
   for(var i=0;i<mimes.length;i++){
     if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mimes[i])){ mime=mimes[i]; break; }
@@ -1913,10 +1918,11 @@ async function runVideo(){
   if(vidTask.running) return;
   var prompt=$("vidPrompt").value.trim();
   if(!prompt){ toast("תארו במשפט אחד מה יקרה בסרטון"); $("vidPrompt").focus(); return; }
-  vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.ext="mp4";
+  vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.blob=null; vidTask.ext="mp4";
   vidTask.title=prompt.slice(0,42);
   $("vidBtn").disabled=true; $("vidResult").classList.remove("show");
-  $("vidDownload").textContent="הורד MP4";
+  $("vidDownload").textContent="הורד סרטון";
+  $("vidShare").style.display="none";
   vidUI.onCancel(function(){ vidTask.cancelled=true; if(vidTask.ctrl) vidTask.ctrl.abort(); vidUI.update("מבטל…"); });
   try{
     vidUI.show("מתחיל…", true);
@@ -1937,15 +1943,16 @@ async function runVideo(){
       vidTask.url=url; vidTask.ext="mp4";
       showVidResult(url);
       vidUI.hide();
+      prefetchVideoBlob(url);
       saveCreation({id:"c"+Date.now().toString(36), type:"video", title:vidTask.title,
         prompt:prompt, url:url, ext:"mp4", createdAt:Date.now()});
       toast("הסרטון מוכן! נשמר ביצירות שלי");
     }else{
       vidUI.update("יוצר סרטון אנימציה מהתמונה…");
       var local=await makeLocalVideo(prompt);
-      vidTask.url=local.url; vidTask.ext=local.ext;
-      $("vidDownload").textContent="הורד "+local.ext.toUpperCase();
+      vidTask.url=local.url; vidTask.blob=local.blob; vidTask.ext=local.ext;
       showVidResult(local.url);
+      updateVidShareBtn();
       vidUI.hide();
       var creation={id:"c"+Date.now().toString(36), type:"video", title:vidTask.title,
         prompt:prompt, ext:local.ext, createdAt:Date.now()};
@@ -1971,8 +1978,71 @@ async function runVideo(){
   }
 }
 $("vidBtn").addEventListener("click", runVideo);
+
+/* ---------- video download (mobile-safe, one tap) ---------- */
+function videoFilename(){
+  var s=slugify(vidTask.title||"");
+  if(!s || s.indexOf("project-")===0) s="סרטון-לעצלנים";
+  return s+"."+(vidTask.ext||"mp4");
+}
+function videoFile(){
+  if(!vidTask.blob) return null;
+  var type=vidTask.blob.type||("video/"+(vidTask.ext||"mp4"));
+  try{ return new File([vidTask.blob], videoFilename(), {type:type}); }
+  catch(e){ return null; }
+}
+function updateVidShareBtn(){
+  var f=videoFile(), show=false;
+  if(f && navigator.canShare){ try{ show=navigator.canShare({files:[f]}); }catch(e){} }
+  $("vidShare").style.display=show?"":"none";
+}
+function prefetchVideoBlob(url){
+  /* Fetch the server video into memory right away, so the download tap
+     later can fire synchronously inside the user's tap (mobile browsers
+     block downloads triggered after an await). */
+  fetch(url).then(function(res){
+    if(!res.ok) throw new Error("bad");
+    return res.blob();
+  }).then(function(blob){
+    if(vidTask.url!==url) return;
+    vidTask.blob=blob;
+    if(blob.type && blob.type.indexOf("webm")>-1) vidTask.ext="webm";
+    else if(blob.type && blob.type.indexOf("mp4")>-1) vidTask.ext="mp4";
+    updateVidShareBtn();
+  }).catch(function(){ /* download tap will retry the fetch */ });
+}
+function saveVideoBlob(){
+  var obj=URL.createObjectURL(vidTask.blob);
+  var a=document.createElement("a");
+  a.href=obj; a.download=videoFilename();
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(obj); }, 60000);
+  toast("הסרטון ירד להורדות ✓");
+  updateVidShareBtn();
+}
 $("vidDownload").addEventListener("click", function(){
-  if(vidTask.url) downloadUrl(vidTask.url, slugify(vidTask.title||"video")+"."+(vidTask.ext||"mp4"));
+  if(vidTask.blob){ saveVideoBlob(); return; }
+  if(!vidTask.url){ toast("אין סרטון להורדה עדיין"); return; }
+  toast("מכין את הסרטון להורדה…");
+  fetch(vidTask.url).then(function(res){
+    if(!res.ok) throw new Error("bad");
+    return res.blob();
+  }).then(function(blob){
+    vidTask.blob=blob;
+    if(blob.type && blob.type.indexOf("webm")>-1) vidTask.ext="webm";
+    updateVidShareBtn();
+    saveVideoBlob();
+  }).catch(function(){
+    updateVidShareBtn();
+    toast("ההורדה נחסמה — נסו את כפתור השיתוף / שמירה");
+  });
+});
+$("vidShare").addEventListener("click", function(){
+  var f=videoFile();
+  if(!f || !navigator.share){ toast("שיתוף לא זמין במכשיר הזה"); return; }
+  navigator.share({files:[f], title:vidTask.title||"סרטון לעצלנים"}).catch(function(e){
+    if(e && e.name!=="AbortError") toast("השיתוף נכשל — נסו שוב את כפתור ההורדה");
+  });
 });
 $("vidAgain").addEventListener("click", function(){ $("vidResult").classList.remove("show"); $("vidPrompt").value=""; $("vidPrompt").focus(); });
 
