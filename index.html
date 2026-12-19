@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>קלוד קוד לעצלנים</title>
+<title>לעצלנים — קלוד קוד, סרטונים, אווטאר ועוד</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -285,6 +285,136 @@ header{
 #toast.show{opacity:1;transform:none}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70;display:none}
 
+/* ---------- studios / home ---------- */
+body:not([data-studio="code"]) .layout{display:none}
+body:not([data-studio="code"]) #mobileTabs{display:none !important}
+body[data-studio="home"] #newBtn{display:none}
+.studio{flex:1;min-height:0;overflow-y:auto;display:none}
+body[data-studio="home"] #studio-home{display:block}
+body[data-studio="video"] #studio-video{display:block}
+body[data-studio="avatar"] #studio-avatar{display:block}
+body[data-studio="image"] #studio-image{display:block}
+body[data-studio="voice"] #studio-voice{display:block}
+body[data-studio="bot"] #studio-bot{display:block}
+.wrap{width:min(1060px,100%);margin:0 auto;padding:30px 20px 56px}
+.hero{text-align:center;padding:14px 0 8px}
+.hero h2{margin:0;font-size:clamp(34px,6vw,58px);font-weight:900;line-height:1.12}
+.hero h2 .gold{color:var(--gold)}
+.hero p{color:var(--muted);font-size:17px;line-height:1.6;margin:12px auto 0;max-width:620px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.card{
+  text-align:right;border:1px solid var(--line);border-radius:22px;padding:24px 22px;color:var(--text);
+  background:linear-gradient(160deg,var(--panel2),var(--panel));display:flex;flex-direction:column;gap:8px;min-height:196px;
+  transition:border-color .15s, transform .15s;
+}
+.card:hover{border-color:var(--gold2);transform:translateY(-2px)}
+.card .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(139,92,246,.16);color:var(--gold)}
+.card .ic svg{width:30px;height:30px}
+.card .t{font-size:22px;font-weight:900}
+.card .t .gold{color:var(--gold)}
+.card .d{font-size:14.5px;color:var(--muted);line-height:1.55}
+.card .go{margin-top:auto;font-weight:900;color:var(--gold);font-size:15px}
+.studioHead{text-align:center;margin-bottom:22px}
+.studioHead h2{margin:0;font-size:clamp(28px,5vw,42px);font-weight:900}
+.studioHead h2 .gold{color:var(--gold)}
+.studioHead p{color:var(--muted);font-size:16px;margin:8px auto 0;max-width:560px;line-height:1.55}
+.panel{
+  background:linear-gradient(160deg,rgba(22,19,41,.96),rgba(16,14,28,.96));
+  border:1px solid var(--line);border-radius:22px;padding:22px;
+}
+.panel label{display:block;font-weight:800;font-size:15px;margin:0 0 8px}
+.panel textarea,.panel input[type="text"]{
+  width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:16px;
+  padding:14px 15px;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;
+}
+.panel textarea::placeholder,.panel input::placeholder{color:#6f6591}
+.chipRow{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 0;align-items:center}
+.chipRow .cap{font-size:13.5px;color:var(--muted);font-weight:700;margin-inline-end:2px}
+.chip{
+  padding:7px 15px;min-height:38px;border-radius:999px;font-size:14px;font-weight:700;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+}
+.chip.active{background:var(--gold);color:#1c1503;border-color:var(--gold)}
+.bigBtn{
+  width:100%;margin-top:18px;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:900;min-height:56px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;box-shadow:0 6px 22px rgba(230,196,118,.28);
+}
+.bigBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.ideasRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ideasRow .cap{width:100%;font-size:13.5px;color:var(--muted);font-weight:700}
+.ideaChip{
+  padding:9px 15px;min-height:40px;border-radius:999px;font-size:14px;font-weight:600;text-align:right;
+  border:1px dashed #4a3f78;background:rgba(139,92,246,.08);color:var(--text);
+}
+.ideaChip:hover{border-color:var(--gold2);color:var(--gold)}
+.taskStatus{
+  display:none;align-items:center;gap:10px;margin-top:18px;padding:14px 16px;border-radius:16px;
+  border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:700;
+}
+.taskStatus.show{display:flex}
+.taskStatus .spin{width:22px;height:22px;flex:0 0 auto;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:spin .8s linear infinite}
+.taskStatus.err{color:var(--err);border-color:var(--err)}
+.taskStatus.err .spin{display:none}
+.taskStatus .txt{flex:1;min-width:0}
+.taskStatus button{
+  flex:0 0 auto;padding:6px 16px;border-radius:999px;min-height:38px;font-weight:800;font-size:13.5px;
+  border:1px solid var(--err);background:transparent;color:var(--err);
+}
+.taskStatus button.retry{border-color:var(--gold2);color:var(--gold)}
+.resultBox{display:none;margin-top:20px;text-align:center}
+.resultBox.show{display:block}
+.resultBox video,.resultBox img{max-width:100%;border-radius:18px;border:1px solid var(--line);background:#000}
+.resultBox video{width:min(760px,100%);aspect-ratio:16/9}
+.resultBox img{width:min(560px,100%);height:auto}
+.resultBox audio{width:min(560px,100%);margin-top:6px}
+.resultActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.resultActions button{
+  padding:13px 26px;border-radius:14px;font-weight:900;font-size:15.5px;min-height:50px;
+}
+.dlBtn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;border:none}
+.againBtn{background:transparent;border:1px solid var(--line);color:var(--text)}
+.twoCol{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.uploadBox{
+  border:2px dashed #4a3f78;border-radius:18px;padding:26px 18px;text-align:center;color:var(--muted);
+  font-size:15px;line-height:1.6;cursor:pointer;background:rgba(139,92,246,.06);width:100%;
+}
+.uploadBox:hover{border-color:var(--gold2);color:var(--text)}
+.uploadBox b{color:var(--gold);font-size:17px}
+#avatarCanvas{width:min(420px,100%);height:auto;border-radius:20px;border:1px solid var(--line);display:block;margin:0 auto;background:#141126}
+.sliderRow{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px;font-weight:700;color:var(--muted)}
+.sliderRow span{flex:0 0 74px}
+.sliderRow input[type="range"]{flex:1;accent-color:var(--gold);min-height:36px}
+.botChat{display:none;margin-top:20px;border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden}
+.botChat.show{display:block}
+.botHead{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:900;font-size:17px;display:flex;align-items:center;gap:10px}
+.botHead .dot{width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.botHead small{color:var(--muted);font-weight:600;font-size:13px}
+#botMsgs{height:300px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bmsg{max-width:85%;padding:11px 15px;border-radius:17px;font-size:15px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.bmsg.bot{align-self:flex-end;background:var(--panel2);border:1px solid var(--line);border-bottom-inline-end-radius:6px}
+.bmsg.me{align-self:flex-start;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;border-bottom-inline-start-radius:6px}
+.botInputRow{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line)}
+.botInputRow input{
+  flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:14px;
+  padding:12px 14px;font-family:inherit;font-size:16px;min-width:0;
+}
+.botInputRow button{
+  flex:0 0 auto;border:none;border-radius:14px;padding:0 22px;font-weight:900;font-size:15px;min-height:50px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;
+}
+.creHead{font-size:16px;font-weight:900;color:var(--gold);margin:20px 0 10px}
+.creHead:first-child{margin-top:0}
+@media (max-width:900px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:860px){
+  .twoCol{grid-template-columns:1fr}
+  .wrap{padding:20px 14px 48px}
+  .panel{padding:18px 15px}
+}
+@media (max-width:560px){
+  .cards{grid-template-columns:1fr}
+  .card{min-height:0}
+}
+
 @media (max-width:860px){
   .head-titles p{display:none}
   .head-titles h1{font-size:16px}
@@ -318,15 +448,16 @@ header{
 }
 </style>
 </head>
-<body data-mtab="chat">
+<body data-mtab="chat" data-studio="home">
 
 <header>
-  <div class="logo">&lt;/&gt;</div>
+  <div class="logo" id="headLogo">&lt;/&gt;</div>
   <div class="head-titles">
-    <h1>קלוד קוד <span class="gold">לעצלנים</span></h1>
-    <p>משפט אחד — והסוכן כותב, בודק ומציג. בלי טרמינל, בלי התקנות.</p>
+    <h1 id="headTitle">הכול <span class="gold">לעצלנים</span></h1>
+    <p id="headSub">משפט אחד — וזה נבנה, מצטלם, מדבר ועונה. בלי הגדרות.</p>
   </div>
-  <button class="head-btn" id="projectsBtn" type="button">הפרויקטים<span class="my"> שלי</span> <span class="badge" id="projCount">0</span></button>
+  <button class="head-btn" id="homeBtn" type="button" style="display:none">בית</button>
+  <button class="head-btn" id="projectsBtn" type="button">היצירות<span class="my"> שלי</span> <span class="badge" id="projCount">0</span></button>
   <button class="head-btn primary" id="newBtn" type="button">+ חדש</button>
 </header>
 
@@ -420,11 +551,150 @@ header{
   </section>
 </main>
 
+<!-- home -->
+<section class="studio" id="studio-home" aria-label="מסך בית">
+  <div class="wrap">
+    <div class="hero">
+      <h2>מה עושים היום,<br><span class="gold">עצלנים?</span></h2>
+      <p>שישה כלים, לחיצה אחת כל אחד. כותבים משפט — ומקבלים אתר, סרטון, אווטאר, תמונה, קריינות או בוט. בלי הגדרות, בלי לדעת כלום.</p>
+    </div>
+    <div class="cards" id="homeCards"></div>
+  </div>
+</section>
+
+<!-- video -->
+<section class="studio" id="studio-video" aria-label="סרטונים לעצלנים">
+  <div class="wrap">
+    <div class="studioHead"><h2>סרטונים <span class="gold">לעצלנים</span></h2>
+    <p>מתארים סצנה במשפט אחד — ומקבלים סרטון מוכן לצפייה ולהורדה.</p></div>
+    <div class="panel">
+      <label for="vidPrompt">מה יקרה בסרטון?</label>
+      <textarea id="vidPrompt" rows="3" placeholder="למשל: רחפן טס מעל ירושלים בשקיעה, אור זהוב, תנועה חלקה וקולנועית…"></textarea>
+      <div class="chipRow" id="vidDurRow"><span class="cap">אורך:</span></div>
+      <div class="chipRow" id="vidAspectRow"><span class="cap">צורה:</span></div>
+      <button class="bigBtn" id="vidBtn" type="button">צור לי סרטון</button>
+      <div class="ideasRow" id="vidIdeas"><span class="cap">אין רעיון? לחיצה אחת וזה נוצר:</span></div>
+      <div class="taskStatus" id="vidStatus"><span class="spin"></span><span class="txt"></span><button type="button" class="cancel">בטל</button><button type="button" class="retry" style="display:none">נסה שוב</button></div>
+      <div class="resultBox" id="vidResult">
+        <video id="vidPlayer" controls playsinline></video>
+        <div class="resultActions">
+          <button class="dlBtn" id="vidDownload" type="button">הורד MP4</button>
+          <button class="againBtn" id="vidAgain" type="button">סרטון נוסף</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- avatar -->
+<section class="studio" id="studio-avatar" aria-label="אווטאר לעצלנים">
+  <div class="wrap">
+    <div class="studioHead"><h2>אווטאר <span class="gold">לעצלנים</span></h2>
+    <p>מעלים תמונה שלכם, בוחרים רקע ומסגרת — ומורידים אווטאר מוכן לפרופיל.</p></div>
+    <div class="twoCol">
+      <div class="panel">
+        <button class="uploadBox" id="avUploadBox" type="button"><b>העלו תמונה שלכם</b><br>לחצו כאן ובחרו תמונה מהמכשיר</button>
+        <input type="file" id="avFile" accept="image/*" style="display:none">
+        <div class="chipRow" id="avBgRow"><span class="cap">רקע:</span></div>
+        <div class="chipRow" id="avShapeRow"><span class="cap">צורה:</span></div>
+        <div class="chipRow" id="avFrameRow"><span class="cap">מסגרת:</span></div>
+        <div class="sliderRow"><span>זום</span><input type="range" id="avZoom" min="60" max="220" value="100"></div>
+        <div class="sliderRow"><span>ימין־שמאל</span><input type="range" id="avX" min="-300" max="300" value="0"></div>
+        <div class="sliderRow"><span>למעלה־למטה</span><input type="range" id="avY" min="-300" max="300" value="0"></div>
+        <div class="sliderRow"><span>תאורה</span><input type="range" id="avLight" min="60" max="150" value="105"></div>
+        <div class="ideasRow" id="avIdeas"><span class="cap">מראה מוכן בלחיצה:</span></div>
+      </div>
+      <div class="panel" style="text-align:center">
+        <canvas id="avatarCanvas" width="1024" height="1024" aria-label="תצוגת האווטאר"></canvas>
+        <div class="resultActions">
+          <button class="dlBtn" id="avDownload" type="button">הורד אווטאר PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- image -->
+<section class="studio" id="studio-image" aria-label="תמונות לעצלנים">
+  <div class="wrap">
+    <div class="studioHead"><h2>תמונות <span class="gold">לעצלנים</span></h2>
+    <p>מתארים תמונה במשפט אחד — ומקבלים אותה מוכנה להורדה.</p></div>
+    <div class="panel">
+      <label for="imgPrompt">מה לצייר?</label>
+      <textarea id="imgPrompt" rows="3" placeholder="למשל: אריה מלכותי עם כתר זהב על רקע שחור, תאורה דרמטית…"></textarea>
+      <div class="chipRow" id="imgStyleRow"><span class="cap">סגנון:</span></div>
+      <button class="bigBtn" id="imgBtn" type="button">צור לי תמונה</button>
+      <div class="ideasRow" id="imgIdeas"><span class="cap">אין רעיון? לחיצה אחת וזה נוצר:</span></div>
+      <div class="taskStatus" id="imgStatus"><span class="spin"></span><span class="txt"></span><button type="button" class="cancel">בטל</button><button type="button" class="retry" style="display:none">נסה שוב</button></div>
+      <div class="resultBox" id="imgResult">
+        <img id="imgView" alt="התמונה שנוצרה">
+        <div class="resultActions">
+          <button class="dlBtn" id="imgDownload" type="button">הורד תמונה</button>
+          <button class="againBtn" id="imgAgain" type="button">תמונה נוספת</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- voice -->
+<section class="studio" id="studio-voice" aria-label="קריינות לעצלנים">
+  <div class="wrap">
+    <div class="studioHead"><h2>קריינות <span class="gold">לעצלנים</span></h2>
+    <p>כותבים טקסט בעברית — ומקבלים קריינות מקצועית להאזנה ולהורדה.</p></div>
+    <div class="panel">
+      <label for="voiceText">מה הקריין יגיד?</label>
+      <textarea id="voiceText" rows="4" placeholder="למשל: ברוכים הבאים לעסק שלנו! אצלנו תקבלו שירות אישי, מחירים הוגנים ואיכות בלי פשרות."></textarea>
+      <div class="chipRow" id="voiceKindRow"><span class="cap">קול:</span></div>
+      <div class="chipRow" id="voiceSpeedRow"><span class="cap">מהירות:</span></div>
+      <button class="bigBtn" id="voiceBtn" type="button">הקלט לי קריינות</button>
+      <div class="ideasRow" id="voiceIdeas"><span class="cap">טקסט מוכן בלחיצה:</span></div>
+      <div class="taskStatus" id="voiceStatus"><span class="spin"></span><span class="txt"></span><button type="button" class="cancel">בטל</button><button type="button" class="retry" style="display:none">נסה שוב</button></div>
+      <div class="resultBox" id="voiceResult">
+        <audio id="voicePlayer" controls></audio>
+        <div class="resultActions">
+          <button class="dlBtn" id="voiceDownload" type="button">הורד MP3</button>
+          <button class="againBtn" id="voiceAgain" type="button">קריינות נוספת</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- bot -->
+<section class="studio" id="studio-bot" aria-label="בוט לעצלנים">
+  <div class="wrap">
+    <div class="studioHead"><h2>בוט <span class="gold">לעצלנים</span></h2>
+    <p>נותנים לבוט שם ותחום — והוא מוכן לענות ללקוחות. בודקים אותו כאן ומורידים קובץ מוכן.</p></div>
+    <div class="panel">
+      <label for="botName">שם הבוט / העסק</label>
+      <input type="text" id="botName" placeholder="למשל: המספרה של דני">
+      <label for="botDomain" style="margin-top:16px">תחום</label>
+      <input type="text" id="botDomain" placeholder="למשל: מספרה וטיפוח לגברים">
+      <label for="botInfo" style="margin-top:16px">מה הבוט צריך לדעת? <span style="color:var(--muted);font-weight:600">(לא חובה — מחירים, שעות, כתובת…)</span></label>
+      <textarea id="botInfo" rows="3" placeholder="למשל: תספורת 60 ש״ח, זקן 40 ש״ח. פתוח א׳–ה׳ 9:00–20:00, שישי עד 14:00. רחוב הרצל 12. לקביעת תור שלחו הודעה."></textarea>
+      <button class="bigBtn" id="botBtn" type="button">בנה לי בוט</button>
+      <div class="ideasRow" id="botIdeas"><span class="cap">בוט מוכן בלחיצה:</span></div>
+      <div class="botChat" id="botChat">
+        <div class="botHead"><span class="dot"></span><span id="botHeadName">הבוט</span><small id="botHeadDomain"></small></div>
+        <div id="botMsgs"></div>
+        <div class="botInputRow">
+          <input type="text" id="botInput" placeholder="כתבו לבוט כמו לקוח… למשל: כמה עולה?">
+          <button type="button" id="botSend">שלח</button>
+        </div>
+      </div>
+      <div class="resultActions" id="botActions" style="display:none">
+        <button class="dlBtn" id="botDownload" type="button">הורד את הבוט (HTML)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- projects -->
-<div class="overlay" id="projectsOverlay" role="dialog" aria-modal="true" aria-label="הפרויקטים שלי">
+<div class="overlay" id="projectsOverlay" role="dialog" aria-modal="true" aria-label="היצירות שלי">
   <div class="sheet">
-    <h2>הפרויקטים שלי</h2>
-    <p class="sub">כל מה שבניתם נשמר במכשיר הזה. לחצו "פתח" כדי להמשיך לעבוד על פרויקט.</p>
+    <h2>היצירות שלי</h2>
+    <p class="sub">כל מה שיצרתם נשמר במכשיר הזה — פרויקטים, סרטונים, תמונות, קריינות, אווטארים ובוטים.</p>
     <div id="projectsList"></div>
     <div class="closeRow"><button class="btnGhost" type="button" data-close style="padding:11px 26px;border-radius:12px;font-weight:800">סגור</button></div>
   </div>
@@ -570,7 +840,7 @@ function persistProject(){
   if(!saveProjects(list)) toast("הפרויקט גדול מדי לשמירה במכשיר — הורידו את קובץ ה־HTML כדי לשמור אותו");
   updateProjCount();
 }
-function updateProjCount(){ $("projCount").textContent=loadProjects().length; }
+function updateProjCount(){ $("projCount").textContent=loadProjects().length + (typeof loadCreations==="function" ? loadCreations().length : 0); }
 
 /* ---------- files / code view ---------- */
 function buildFiles(){
@@ -909,10 +1179,15 @@ function autoGrow(){
 /* ---------- projects drawer ---------- */
 function renderProjects(){
   var list=loadProjects();
+  var creations=(typeof loadCreations==="function")?loadCreations():[];
   var wrap=$("projectsList"); wrap.innerHTML="";
-  if(!list.length){
-    wrap.innerHTML='<div class="emptyList">עדיין לא בניתם כלום.<br>כתבו משפט אחד בצ\'אט — והפרויקט הראשון יופיע כאן.</div>';
+  if(!list.length && !creations.length){
+    wrap.innerHTML='<div class="emptyList">עדיין לא יצרתם כלום.<br>בחרו כלי במסך הבית — והיצירה הראשונה תופיע כאן.</div>';
     return;
+  }
+  if(list.length){
+    var ph=document.createElement("div"); ph.className="creHead"; ph.textContent="קלוד קוד — פרויקטים";
+    wrap.appendChild(ph);
   }
   list.forEach(function(p){
     var item=document.createElement("div"); item.className="projItem";
@@ -922,6 +1197,7 @@ function renderProjects(){
       '<div class="mt">'+esc(KIND_LABEL[p.kind]||p.kind)+" · "+esc(dateStr)+(p.publishedSlug?" · פורסם":"")+"</div></div>";
     var open=document.createElement("button"); open.type="button"; open.className="open"; open.textContent="פתח";
     open.addEventListener("click", function(){
+      if(typeof setStudio==="function") setStudio("code");
       state.project=p; state.activeFile="index.html";
       showProject(); setView("preview");
       $("projectsOverlay").classList.remove("show");
@@ -938,6 +1214,7 @@ function renderProjects(){
     item.appendChild(open); item.appendChild(del);
     wrap.appendChild(item);
   });
+  if(creations.length && typeof renderCreationsInto==="function") renderCreationsInto(wrap, creations);
 }
 
 /* ---------- init ---------- */
@@ -1057,6 +1334,604 @@ document.querySelectorAll("[data-close]").forEach(function(b){
 document.querySelectorAll(".overlay").forEach(function(ov){
   ov.addEventListener("click", function(e){ if(e.target===ov) ov.classList.remove("show"); });
 });
+
+/* ================= חבילת לעצלנים ================= */
+var CRE_KEY="lazy-creations-v1";
+var STUDIOS={
+  home:{title:'הכול <span class="gold">לעצלנים</span>', sub:"משפט אחד — וזה נבנה, מצטלם, מדבר ועונה. בלי הגדרות.", logo:"</>"},
+  code:{title:'קלוד קוד <span class="gold">לעצלנים</span>', sub:"משפט אחד — והסוכן כותב, בודק ומציג. בלי טרמינל, בלי התקנות.", logo:"</>"},
+  video:{title:'סרטונים <span class="gold">לעצלנים</span>', sub:"מתארים סצנה במשפט אחד — ומקבלים סרטון מוכן.", logo:"▶"},
+  avatar:{title:'אווטאר <span class="gold">לעצלנים</span>', sub:"תמונה אחת שלכם — אווטאר מוכן לפרופיל.", logo:"◉"},
+  image:{title:'תמונות <span class="gold">לעצלנים</span>', sub:"מתארים תמונה במשפט אחד — ומקבלים אותה.", logo:"▦"},
+  voice:{title:'קריינות <span class="gold">לעצלנים</span>', sub:"כותבים טקסט — ומקבלים קריינות מקצועית.", logo:"♪"},
+  bot:{title:'בוט <span class="gold">לעצלנים</span>', sub:"שם ותחום — והבוט מוכן לענות ללקוחות.", logo:"✦"}
+};
+var ICONS={
+  code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/><path d="m10 9.5 4 2.5-4 2.5z" fill="currentColor" stroke="none"/></svg>',
+  avatar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>',
+  image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>',
+  voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v10M8 7v6M4 10v2M16 7v6M20 10v2M12 17v4"/></svg>',
+  bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M12 4h.01"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M9.5 16.5h5"/></svg>'
+};
+var HOME_CARDS=[
+  {id:"code", t:'קלוד קוד <span class="gold">לעצלנים</span>', d:"אתר, אפליקציה או משחק ממשפט אחד. הסוכן כותב את כל הקוד, מראה תצוגה חיה ומפרסם.", go:"לבנות משהו ←"},
+  {id:"video", t:'סרטונים <span class="gold">לעצלנים</span>', d:"מתארים סצנה במשפט אחד ומקבלים סרטון מוכן לצפייה ולהורדה כ־MP4.", go:"ליצור סרטון ←"},
+  {id:"avatar", t:'אווטאר <span class="gold">לעצלנים</span>', d:"מעלים תמונה שלכם, בוחרים רקע ומסגרת זהב — ומורידים אווטאר מוכן לפרופיל.", go:"ליצור אווטאר ←"},
+  {id:"image", t:'תמונות <span class="gold">לעצלנים</span>', d:"מתארים תמונה במשפט אחד ומקבלים אותה מוכנה, בכל סגנון שתרצו.", go:"ליצור תמונה ←"},
+  {id:"voice", t:'קריינות <span class="gold">לעצלנים</span>', d:"כותבים טקסט בעברית ומקבלים קריינות מקצועית בקול גברי או נשי, מוכנה כ־MP3.", go:"להקליט קריינות ←"},
+  {id:"bot", t:'בוט <span class="gold">לעצלנים</span>', d:"נותנים שם ותחום — והבוט עונה ללקוחות על מחירים, שעות ותורים. מורידים ומפרסמים.", go:"לבנות בוט ←"}
+];
+function setStudio(name){
+  document.body.setAttribute("data-studio", name);
+  var s=STUDIOS[name]||STUDIOS.home;
+  $("headTitle").innerHTML=s.title;
+  $("headSub").textContent=s.sub;
+  $("headLogo").textContent=s.logo;
+  $("homeBtn").style.display=name==="home"?"none":"";
+  $("newBtn").style.display=name==="code"?"":"none";
+  var sec=$("studio-"+name);
+  if(sec) sec.scrollTop=0;
+  if(name==="code" && isMobile()) setMobileTab(document.body.getAttribute("data-mtab")||"chat");
+}
+$("homeBtn").addEventListener("click", function(){ setStudio("home"); });
+$("headLogo").addEventListener("click", function(){ setStudio("home"); });
+$("headLogo").style.cursor="pointer";
+
+/* ---------- creations ---------- */
+function loadCreations(){
+  try{ var raw=localStorage.getItem(CRE_KEY); var arr=raw?JSON.parse(raw):[]; return Array.isArray(arr)?arr:[]; }
+  catch(e){ return []; }
+}
+function saveCreation(c){
+  var list=loadCreations().filter(function(x){return x.id!==c.id;});
+  list.unshift(c);
+  try{ localStorage.setItem(CRE_KEY, JSON.stringify(list.slice(0,40))); }
+  catch(e){
+    try{ localStorage.setItem(CRE_KEY, JSON.stringify(list.slice(0,8))); }catch(e2){}
+  }
+  updateProjCount();
+}
+var CRE_LABEL={video:"סרטון", image:"תמונה", voice:"קריינות", avatar:"אווטאר", bot:"בוט"};
+var CRE_EXT={video:"mp4", image:"png", voice:"mp3", avatar:"png", bot:"html"};
+function renderCreationsInto(wrap, creations){
+  var h=document.createElement("div"); h.className="creHead"; h.textContent="יצירות";
+  wrap.appendChild(h);
+  creations.forEach(function(c){
+    var item=document.createElement("div"); item.className="projItem";
+    var date=new Date(c.createdAt||Date.now());
+    var dateStr=date.toLocaleDateString("he-IL")+" · "+("0"+date.getHours()).slice(-2)+":"+("0"+date.getMinutes()).slice(-2);
+    item.innerHTML='<div class="info"><div class="nm">'+esc(c.title||CRE_LABEL[c.type]||"יצירה")+'</div>'+
+      '<div class="mt">'+esc(CRE_LABEL[c.type]||c.type)+" · "+esc(dateStr)+"</div></div>";
+    var dl=document.createElement("button"); dl.type="button"; dl.className="open"; dl.textContent="הורד";
+    dl.addEventListener("click", function(){ downloadCreation(c); });
+    var del=document.createElement("button"); del.type="button"; del.className="del"; del.textContent="מחק";
+    del.addEventListener("click", function(){
+      try{ localStorage.setItem(CRE_KEY, JSON.stringify(loadCreations().filter(function(x){return x.id!==c.id;}))); }catch(e){}
+      updateProjCount(); renderProjects(); toast("היצירה נמחקה");
+    });
+    item.appendChild(dl); item.appendChild(del);
+    wrap.appendChild(item);
+  });
+}
+function downloadCreation(c){
+  var name=slugify(c.title||CRE_LABEL[c.type])+"."+(CRE_EXT[c.type]||"bin");
+  if(c.type==="bot" && c.html){ downloadFile(name, c.html); return; }
+  if(c.dataUrl){ downloadDataUrl(c.dataUrl, name); return; }
+  if(c.url){ downloadUrl(c.url, name); return; }
+  toast("אין קובץ להורדה ליצירה הזאת");
+}
+function downloadDataUrl(dataUrl, filename){
+  var a=document.createElement("a"); a.href=dataUrl; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast("הקובץ "+filename+" ירד למכשיר");
+}
+async function downloadUrl(url, filename){
+  toast("מוריד את הקובץ…");
+  try{
+    var res=await fetch(url);
+    if(!res.ok) throw new Error("bad");
+    var blob=await res.blob();
+    var obj=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=obj; a.download=filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(obj);},4000);
+    toast("הקובץ "+filename+" ירד למכשיר");
+  }catch(e){
+    var a2=document.createElement("a"); a2.href=url; a2.download=filename; a2.target="_blank"; a2.rel="noopener";
+    document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
+  }
+}
+
+/* ---------- shared task runner ---------- */
+function makeChips(rowId, options, initial, onPick){
+  var row=$(rowId); var value=initial;
+  options.forEach(function(o){
+    var b=document.createElement("button"); b.type="button"; b.className="chip"+(o.value===initial?" active":"");
+    b.textContent=o.label; b.setAttribute("data-value", String(o.value));
+    b.addEventListener("click", function(){
+      value=o.value;
+      row.querySelectorAll(".chip").forEach(function(x){ x.classList.toggle("active", x===b); });
+      if(onPick) onPick(o.value);
+    });
+    row.appendChild(b);
+  });
+  return { get:function(){ return value; },
+           set:function(v){ value=v; row.querySelectorAll(".chip").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-value")===String(v)); }); } };
+}
+function makeIdeas(rowId, ideas, onPick){
+  var row=$(rowId);
+  ideas.forEach(function(idea){
+    var b=document.createElement("button"); b.type="button"; b.className="ideaChip";
+    b.textContent=idea.label;
+    b.addEventListener("click", function(){ onPick(idea); });
+    row.appendChild(b);
+  });
+}
+function taskUI(prefix){
+  var box=$(prefix+"Status"), txt=box.querySelector(".txt"),
+      cancelBtn=box.querySelector(".cancel"), retryBtn=box.querySelector(".retry");
+  var timer=null, started=0, baseMsg="";
+  return {
+    show:function(msg, withTimer){
+      baseMsg=msg; started=Date.now();
+      box.className="taskStatus show"; cancelBtn.style.display=""; retryBtn.style.display="none";
+      txt.textContent=msg;
+      clearInterval(timer);
+      if(withTimer){
+        timer=setInterval(function(){
+          txt.textContent=baseMsg+" ("+Math.round((Date.now()-started)/1000)+" שניות)";
+        },1000);
+      }
+    },
+    update:function(msg){ baseMsg=msg; txt.textContent=msg; },
+    hide:function(){ clearInterval(timer); box.className="taskStatus"; },
+    error:function(msg, onRetry){
+      clearInterval(timer);
+      box.className="taskStatus show err"; cancelBtn.style.display="none";
+      txt.textContent=msg;
+      retryBtn.style.display=onRetry?"":"none";
+      retryBtn.onclick=onRetry||null;
+    },
+    onCancel:function(fn){ cancelBtn.onclick=fn; }
+  };
+}
+async function wakeGeneric(task){
+  for(var i=1;i<=3;i++){
+    if(task.cancelled) throw new Error("cancelled");
+    try{
+      var ctrl=new AbortController(); task.ctrl=ctrl;
+      var t=setTimeout(function(){ctrl.abort();},25000);
+      var res=await fetch(API+"/api/health",{method:"GET",signal:ctrl.signal});
+      clearTimeout(t);
+      if(res.ok) return true;
+    }catch(e){ if(task.cancelled) throw new Error("cancelled"); }
+    if(i<3) await sleep(3500);
+  }
+  return false;
+}
+async function apiPost(path, body, task, timeoutMs){
+  var lastErr=null;
+  for(var attempt=1;attempt<=3;attempt++){
+    if(task.cancelled) throw new Error("cancelled");
+    try{
+      var ctrl=new AbortController(); task.ctrl=ctrl;
+      var t=setTimeout(function(){ctrl.abort();}, timeoutMs||240000);
+      var res=await fetch(API+path,{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(body), signal:ctrl.signal
+      });
+      clearTimeout(t);
+      var data=null; try{ data=await res.json(); }catch(e){}
+      if(res.ok && data) return data;
+      var msg=(data && (data.error||data.message))||("היצירה נכשלה (קוד "+res.status+")");
+      lastErr=new Error(msg);
+      if(res.status>=400 && res.status<500 && res.status!==429) throw lastErr;
+    }catch(e){
+      if(task.cancelled) throw new Error("cancelled");
+      if(e===lastErr) throw e;
+      lastErr=e;
+    }
+    if(attempt<3) await sleep(attempt*4500);
+  }
+  throw lastErr||new Error("היצירה נכשלה");
+}
+async function apiGet(path, task){
+  var ctrl=new AbortController(); task.ctrl=ctrl;
+  var t=setTimeout(function(){ctrl.abort();},30000);
+  try{
+    var res=await fetch(API+path,{method:"GET",signal:ctrl.signal});
+    clearTimeout(t);
+    var data=null; try{ data=await res.json(); }catch(e){}
+    if(!res.ok) throw new Error((data&&(data.error||data.message))||("בדיקה נכשלה (קוד "+res.status+")"));
+    return data;
+  }catch(e){ clearTimeout(t); throw e; }
+}
+function friendlyErr(e){
+  var m=(e&&e.message)?e.message:"";
+  if(/missing_|invalid/i.test(m)) return "משהו בבקשה לא הסתדר. נסו לנסח אחרת.";
+  if(/quota|limit|429|busy|queue/i.test(m)) return "עמוס כרגע. חכו רגע ונסו שוב.";
+  if(/abort|network|fetch|connection/i.test(m)) return "החיבור נקטע. בדקו אינטרנט ונסו שוב.";
+  return m||"משהו השתבש. נסו שוב.";
+}
+
+/* ---------- video studio ---------- */
+var vidTask={cancelled:false, ctrl:null, running:false, url:null, title:""};
+var vidDur=makeChips("vidDurRow",[{label:"6 שניות",value:6},{label:"10 שניות",value:10},{label:"15 שניות",value:15}],6);
+var vidAspect=makeChips("vidAspectRow",[{label:"רחב 16:9",value:"16:9"},{label:"לסטורי 9:16",value:"9:16"},{label:"ריבוע 1:1",value:"1:1"}],"16:9");
+var vidUI=taskUI("vid");
+makeIdeas("vidIdeas",[
+  {label:"רחפן מעל ירושלים בשקיעה", prompt:"רחפן טס לאט מעל ירושלים בשקיעה, אור זהוב על החומות, שמיים ורודים, תנועה קולנועית חלקה"},
+  {label:"גלים מתנפצים בהילוך איטי", prompt:"גלי ים גדולים מתנפצים על סלעים בהילוך איטי, טיפות מים באוויר, אור בוקר רך, צילום קולנועי"},
+  {label:"עיר עתידנית בלילה", prompt:"עיר עתידנית בלילה עם אורות ניאון סגולים וזהובים, מכוניות מעופפות, גשם קל, אווירה קולנועית"},
+  {label:"פרסומת לקפה", prompt:"פרסומת יוקרתית לקפה: פולי קפה נופלים בהילוך איטי, קפה נמזג לכוס זכוכית, אדים עולים, רקע כהה ותאורה חמה"}
+],function(idea){ $("vidPrompt").value=idea.prompt; runVideo(); });
+async function runVideo(){
+  if(vidTask.running) return;
+  var prompt=$("vidPrompt").value.trim();
+  if(!prompt){ toast("תארו במשפט אחד מה יקרה בסרטון"); $("vidPrompt").focus(); return; }
+  vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.title=prompt.slice(0,42);
+  $("vidBtn").disabled=true; $("vidResult").classList.remove("show");
+  vidUI.onCancel(function(){ vidTask.cancelled=true; if(vidTask.ctrl) vidTask.ctrl.abort(); vidUI.update("מבטל…"); });
+  try{
+    vidUI.show("מתחיל…", true);
+    await wakeGeneric(vidTask);
+    vidUI.update("יוצר את הסרטון שלכם…");
+    var data=await apiPost("/api/video",{prompt:prompt, duration:vidDur.get(), aspectRatio:vidAspect.get()},vidTask,180000);
+    var url=data.url||null, id=data.id||data.taskId||data.videoId;
+    if(!url && !id) throw new Error("הסרטון לא התחיל. נסו שוב.");
+    var started=Date.now();
+    while(!url){
+      if(vidTask.cancelled) throw new Error("cancelled");
+      if(Date.now()-started>8*60*1000) throw new Error("זה לוקח יותר מדי זמן. נסו שוב.");
+      await sleep(5000);
+      if(vidTask.cancelled) throw new Error("cancelled");
+      var st=null;
+      try{ st=await apiGet("/api/video/"+encodeURIComponent(id), vidTask); }
+      catch(e){ if(vidTask.cancelled) throw new Error("cancelled"); continue; }
+      var status=String((st&&st.status)||"").toLowerCase();
+      if(st && st.url && /complet|succeed|done|ready|finish|success/.test(status)) url=st.url;
+      else if(st && st.url && !status) url=st.url;
+      else if(/fail|error|cancel/.test(status)) throw new Error("יצירת הסרטון נכשלה. נסו תיאור אחר.");
+      else vidUI.update("הסרטון מתבשל…"+(status?"":""));
+    }
+    vidTask.url=url;
+    var player=$("vidPlayer"); player.src=url;
+    $("vidResult").classList.add("show");
+    vidUI.hide();
+    saveCreation({id:"c"+Date.now().toString(36), type:"video", title:vidTask.title, prompt:prompt, url:url, createdAt:Date.now()});
+    toast("הסרטון מוכן! נשמר ביצירות שלי");
+    player.play().catch(function(){});
+  }catch(e){
+    if(vidTask.cancelled || (e&&e.message==="cancelled")){ vidUI.hide(); toast("בוטל. אפשר לנסות סרטון אחר."); }
+    else vidUI.error("אופס — "+friendlyErr(e), runVideo);
+  }finally{
+    vidTask.running=false; $("vidBtn").disabled=false;
+  }
+}
+$("vidBtn").addEventListener("click", runVideo);
+$("vidDownload").addEventListener("click", function(){ if(vidTask.url) downloadUrl(vidTask.url, slugify(vidTask.title||"video")+".mp4"); });
+$("vidAgain").addEventListener("click", function(){ $("vidResult").classList.remove("show"); $("vidPrompt").value=""; $("vidPrompt").focus(); });
+
+/* ---------- image studio ---------- */
+var imgTask={cancelled:false, ctrl:null, running:false, url:null, title:""};
+var imgStyle=makeChips("imgStyleRow",[
+  {label:"ריאליסטי",value:"צילום ריאליסטי, חד ומפורט, תאורה מקצועית"},
+  {label:"יוקרתי שחור־זהב",value:"סגנון יוקרתי שחור וזהב, תאורה דרמטית"},
+  {label:"ציור",value:"ציור שמן קלאסי, משיכות מכחול נראות"},
+  {label:"אנימציה",value:"סגנון אנימציה צבעוני וחמוד"},
+  {label:"לוגו נקי",value:"עיצוב לוגו נקי ומינימליסטי על רקע חלק"}
+],"צילום ריאליסטי, חד ומפורט, תאורה מקצועית");
+var imgUI=taskUI("img");
+makeIdeas("imgIdeas",[
+  {label:"אריה מלכותי עם כתר זהב", prompt:"אריה מלכותי עם כתר זהב על רקע שחור, מבט חזק למצלמה, תאורה דרמטית"},
+  {label:"ירושלים בשקיעה", prompt:"ירושלים העתיקה בשקיעה זהובה, כיפת הסלע זוהרת, שמיים דרמטיים"},
+  {label:"חדר עבודה חלומי", prompt:"חדר עבודה מודרני עם חלון ענק לנוף הרים, אור בוקר, צמחים ועץ טבעי"},
+  {label:"לוגו לבית קפה", prompt:"לוגו אלגנטי לבית קפה, כוס קפה עם אדים בצורת לב, זהב על שחור"}
+],function(idea){ $("imgPrompt").value=idea.prompt; runImage(); });
+async function runImage(){
+  if(imgTask.running) return;
+  var prompt=$("imgPrompt").value.trim();
+  if(!prompt){ toast("תארו במשפט אחד מה לצייר"); $("imgPrompt").focus(); return; }
+  imgTask.running=true; imgTask.cancelled=false; imgTask.url=null; imgTask.title=prompt.slice(0,42);
+  $("imgBtn").disabled=true; $("imgResult").classList.remove("show");
+  imgUI.onCancel(function(){ imgTask.cancelled=true; if(imgTask.ctrl) imgTask.ctrl.abort(); imgUI.update("מבטל…"); });
+  try{
+    imgUI.show("מתחיל…", true);
+    await wakeGeneric(imgTask);
+    imgUI.update("מצייר את התמונה שלכם…");
+    var data=await apiPost("/api/image",{prompt:prompt+". "+imgStyle.get(), size:"1024x1024"},imgTask,240000);
+    if(!data.url) throw new Error("התמונה לא חזרה. נסו שוב.");
+    imgTask.url=data.url;
+    $("imgView").src=data.url;
+    $("imgResult").classList.add("show");
+    imgUI.hide();
+    saveCreation({id:"c"+Date.now().toString(36), type:"image", title:imgTask.title, prompt:prompt, url:data.url, createdAt:Date.now()});
+    toast("התמונה מוכנה! נשמרה ביצירות שלי");
+  }catch(e){
+    if(imgTask.cancelled || (e&&e.message==="cancelled")){ imgUI.hide(); toast("בוטל. אפשר לנסות תמונה אחרת."); }
+    else imgUI.error("אופס — "+friendlyErr(e), runImage);
+  }finally{
+    imgTask.running=false; $("imgBtn").disabled=false;
+  }
+}
+$("imgBtn").addEventListener("click", runImage);
+$("imgDownload").addEventListener("click", function(){ if(imgTask.url) downloadUrl(imgTask.url, slugify(imgTask.title||"image")+".png"); });
+$("imgAgain").addEventListener("click", function(){ $("imgResult").classList.remove("show"); $("imgPrompt").value=""; $("imgPrompt").focus(); });
+
+/* ---------- voice studio ---------- */
+var voiceTask={cancelled:false, ctrl:null, running:false, url:null, title:""};
+var voiceKind=makeChips("voiceKindRow",[{label:"קול גברי",value:"male"},{label:"קול נשי",value:"female"}],"male");
+var voiceSpeed=makeChips("voiceSpeedRow",[{label:"רגועה",value:0.9},{label:"רגילה",value:1},{label:"מהירה",value:1.1}],1);
+var voiceUI=taskUI("voice");
+makeIdeas("voiceIdeas",[
+  {label:"ברכת פתיחה לעסק", prompt:"ברוכים הבאים! אצלנו תקבלו שירות אישי, מחירים הוגנים ואיכות בלי פשרות. נשמח לראות אתכם."},
+  {label:"מבצע מיוחד", prompt:"מבצע מיוחד, רק השבוע! כל המוצרים בהנחה של חמישים אחוז. מהרו, המלאי מוגבל."},
+  {label:"הזמנה לאירוע", prompt:"אתם מוזמנים לערב מיוחד של מוזיקה, אוכל טוב וחברה טובה. נתראה שם, אל תאחרו."}
+],function(idea){ $("voiceText").value=idea.prompt; runVoice(); });
+async function runVoice(){
+  if(voiceTask.running) return;
+  var text=$("voiceText").value.trim();
+  if(!text){ toast("כתבו מה הקריין יגיד"); $("voiceText").focus(); return; }
+  voiceTask.running=true; voiceTask.cancelled=false; voiceTask.url=null; voiceTask.title=text.slice(0,42);
+  $("voiceBtn").disabled=true; $("voiceResult").classList.remove("show");
+  voiceUI.onCancel(function(){ voiceTask.cancelled=true; if(voiceTask.ctrl) voiceTask.ctrl.abort(); voiceUI.update("מבטל…"); });
+  try{
+    voiceUI.show("מתחיל…", true);
+    await wakeGeneric(voiceTask);
+    voiceUI.update("מקליט את הקריינות…");
+    var data=await apiPost("/api/voice",{text:text, voice:voiceKind.get(), style:"natural", speed:voiceSpeed.get()},voiceTask,240000);
+    if(!data.url) throw new Error("הקריינות לא חזרה. נסו שוב.");
+    voiceTask.url=data.url;
+    var player=$("voicePlayer"); player.src=data.url;
+    $("voiceResult").classList.add("show");
+    voiceUI.hide();
+    saveCreation({id:"c"+Date.now().toString(36), type:"voice", title:voiceTask.title, prompt:text, url:data.url, createdAt:Date.now()});
+    toast("הקריינות מוכנה! נשמרה ביצירות שלי");
+    player.play().catch(function(){});
+  }catch(e){
+    if(voiceTask.cancelled || (e&&e.message==="cancelled")){ voiceUI.hide(); toast("בוטל. אפשר לנסות שוב."); }
+    else voiceUI.error("אופס — "+friendlyErr(e), runVoice);
+  }finally{
+    voiceTask.running=false; $("voiceBtn").disabled=false;
+  }
+}
+$("voiceBtn").addEventListener("click", runVoice);
+$("voiceDownload").addEventListener("click", function(){ if(voiceTask.url) downloadUrl(voiceTask.url, slugify(voiceTask.title||"voice")+".mp3"); });
+$("voiceAgain").addEventListener("click", function(){ $("voiceResult").classList.remove("show"); $("voiceText").value=""; $("voiceText").focus(); });
+
+/* ---------- avatar studio ---------- */
+var AV_BGS={
+  gold:{label:"שחור־זהב", stops:["#2a2110","#0d0a05"], glow:"rgba(230,196,118,.55)"},
+  purple:{label:"סגול לילה", stops:["#3b1d7a","#120a2e"], glow:"rgba(139,92,246,.6)"},
+  blue:{label:"כחול עמוק", stops:["#123a6b","#061527"], glow:"rgba(80,160,255,.55)"},
+  studio:{label:"סטודיו בהיר", stops:["#f2ede2","#cbbfa5"], glow:"rgba(255,255,255,.8)"},
+  green:{label:"ירוק טבע", stops:["#14532d","#04150b"], glow:"rgba(61,220,151,.5)"},
+  sunset:{label:"שקיעה", stops:["#7c2d4e","#1c0a18"], glow:"rgba(255,150,90,.6)"}
+};
+var avState={img:null, bg:"gold", shape:"circle", frame:"gold"};
+var avBg=makeChips("avBgRow", Object.keys(AV_BGS).map(function(k){return {label:AV_BGS[k].label, value:k};}), "gold",
+  function(v){ avState.bg=v; drawAvatar(); });
+var avShape=makeChips("avShapeRow",[{label:"עיגול",value:"circle"},{label:"מרובע מעוגל",value:"rounded"},{label:"מלא",value:"full"}],"circle",
+  function(v){ avState.shape=v; drawAvatar(); });
+var avFrame=makeChips("avFrameRow",[{label:"מסגרת זהב",value:"gold"},{label:"מסגרת לבנה",value:"white"},{label:"בלי מסגרת",value:"none"}],"gold",
+  function(v){ avState.frame=v; drawAvatar(); });
+makeIdeas("avIdeas",[
+  {label:"מנהל יוקרתי", bg:"gold", shape:"circle", frame:"gold", light:105},
+  {label:"יוצר תוכן", bg:"purple", shape:"rounded", frame:"gold", light:112},
+  {label:"נקי ומקצועי", bg:"studio", shape:"circle", frame:"white", light:100},
+  {label:"שקיעה חמה", bg:"sunset", shape:"full", frame:"gold", light:108}
+],function(idea){
+  avState.bg=idea.bg; avState.shape=idea.shape; avState.frame=idea.frame;
+  avBg.set(idea.bg); avShape.set(idea.shape); avFrame.set(idea.frame);
+  $("avLight").value=idea.light; drawAvatar();
+  if(!avState.img) toast("עכשיו העלו תמונה שלכם — המראה כבר מוכן");
+});
+function drawAvatar(){
+  var c=$("avatarCanvas"), ctx=c.getContext("2d"), S=1024;
+  var bg=AV_BGS[avState.bg]||AV_BGS.gold;
+  var grad=ctx.createRadialGradient(S/2,S*0.38,80,S/2,S/2,S*0.85);
+  grad.addColorStop(0,bg.stops[0]); grad.addColorStop(1,bg.stops[1]);
+  ctx.fillStyle=grad; ctx.fillRect(0,0,S,S);
+  var glow=ctx.createRadialGradient(S/2,S*0.42,40,S/2,S*0.42,S*0.46);
+  glow.addColorStop(0,bg.glow); glow.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=glow; ctx.fillRect(0,0,S,S);
+  ctx.fillStyle="rgba(255,255,255,.10)";
+  for(var i=0;i<70;i++){
+    var x=(i*173)%S, y=(i*311)%S;
+    ctx.beginPath(); ctx.arc(x,y,(i%3)+1.2,0,Math.PI*2); ctx.fill();
+  }
+  var zoom=Number($("avZoom").value)/100, ox=Number($("avX").value), oy=Number($("avY").value);
+  var light=Number($("avLight").value);
+  function clipPath(){
+    ctx.beginPath();
+    if(avState.shape==="circle") ctx.arc(S/2,S/2,S*0.40,0,Math.PI*2);
+    else if(avState.shape==="rounded"){
+      var m=S*0.09, r=S*0.09;
+      ctx.moveTo(m+r,m); ctx.lineTo(S-m-r,m); ctx.quadraticCurveTo(S-m,m,S-m,m+r);
+      ctx.lineTo(S-m,S-m-r); ctx.quadraticCurveTo(S-m,S-m,S-m-r,S-m);
+      ctx.lineTo(m+r,S-m); ctx.quadraticCurveTo(m,S-m,m,S-m-r);
+      ctx.lineTo(m,m+r); ctx.quadraticCurveTo(m,m,m+r,m); ctx.closePath();
+    } else ctx.rect(0,0,S,S);
+  }
+  ctx.save(); clipPath(); ctx.clip();
+  if(avState.img){
+    var img=avState.img;
+    var base=avState.shape==="full"?S:S*0.84;
+    var scale=Math.max(base/img.width, base/img.height)*zoom;
+    var w=img.width*scale, h=img.height*scale;
+    try{ ctx.filter="brightness("+light+"%) saturate(108%)"; }catch(e){}
+    ctx.drawImage(img,(S-w)/2+ox,(S-h)/2+oy - h*0.04,w,h);
+    try{ ctx.filter="none"; }catch(e){}
+  }else{
+    ctx.fillStyle="rgba(255,255,255,.16)";
+    ctx.beginPath(); ctx.arc(S/2,S*0.42,S*0.17,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(S/2,S*0.82,S*0.30,S*0.24,0,Math.PI,0); ctx.fill();
+    ctx.fillStyle=avState.bg==="studio"?"#4a3f28":"#f4f0e4";
+    ctx.font="700 44px Heebo, sans-serif"; ctx.textAlign="center";
+    ctx.fillText("התמונה שלכם כאן", S/2, S*0.93);
+  }
+  ctx.restore();
+  if(avState.frame!=="none"){
+    var col=avState.frame==="gold"?"#e6c476":"#ffffff";
+    ctx.strokeStyle=col; ctx.lineWidth=14;
+    if(avState.shape==="circle"){ ctx.beginPath(); ctx.arc(S/2,S/2,S*0.40+8,0,Math.PI*2); ctx.stroke(); }
+    else if(avState.shape==="rounded"){ clipPath(); ctx.stroke(); }
+    else { ctx.strokeRect(10,10,S-20,S-20); }
+    if(avState.frame==="gold"){
+      ctx.strokeStyle="rgba(201,162,75,.55)"; ctx.lineWidth=4;
+      if(avState.shape==="circle"){ ctx.beginPath(); ctx.arc(S/2,S/2,S*0.40+26,0,Math.PI*2); ctx.stroke(); }
+      else if(avState.shape!=="full"){ ctx.strokeRect(S*0.055,S*0.055,S*0.89,S*0.89); }
+      else ctx.strokeRect(30,30,S-60,S-60);
+    }
+  }
+}
+$("avUploadBox").addEventListener("click", function(){ $("avFile").click(); });
+$("avFile").addEventListener("change", function(){
+  var f=$("avFile").files && $("avFile").files[0];
+  if(!f) return;
+  var url=URL.createObjectURL(f);
+  var img=new Image();
+  img.onload=function(){
+    avState.img=img; drawAvatar();
+    $("avUploadBox").innerHTML="<b>התמונה נטענה</b><br>לחצו כדי להחליף תמונה";
+    toast("יפה! עכשיו בחרו רקע ומסגרת, או לחצו על מראה מוכן");
+  };
+  img.onerror=function(){ toast("לא הצלחנו לקרוא את התמונה. נסו תמונה אחרת."); };
+  img.src=url;
+});
+["avZoom","avX","avY","avLight"].forEach(function(id){
+  $(id).addEventListener("input", drawAvatar);
+});
+$("avDownload").addEventListener("click", function(){
+  if(!avState.img){ toast("קודם העלו תמונה שלכם"); $("avFile").click(); return; }
+  drawAvatar();
+  var dataUrl=$("avatarCanvas").toDataURL("image/png");
+  downloadDataUrl(dataUrl,"avatar-lazy.png");
+  saveCreation({id:"c"+Date.now().toString(36), type:"avatar", title:"אווטאר "+(AV_BGS[avState.bg].label),
+    dataUrl:dataUrl, createdAt:Date.now()});
+  toast("האווטאר ירד ונשמר ביצירות שלי");
+});
+drawAvatar();
+
+/* ---------- bot studio ---------- */
+function botReply(cfg, raw){
+  var text=String(raw||"").toLowerCase();
+  var name=cfg.name, domain=cfg.domain, info=cfg.info||"";
+  function has(words){ return words.some(function(w){ return text.indexOf(w)>-1; }); }
+  if(has(["שלום","היי","הי ","בוקר טוב","ערב טוב","מה קורה"]))
+    return "שלום וברוכים הבאים ל"+name+"! אני הבוט של "+domain+". איך אפשר לעזור — מחירים, שעות פעילות או קביעת תור?";
+  if(has(["מחיר","עולה","כמה","עלות","תעריף"]))
+    return info ? "הנה הפרטים שלנו:\n"+info+"\n\nרוצים לקבוע תור או לשאול עוד משהו?"
+                : "למחירים מדויקים ב"+name+" שלחו לנו הודעה ונחזור אליכם מיד עם כל הפרטים. על מה תרצו הצעת מחיר?";
+  if(has(["שעות","פתוח","סגור","מתי","זמני"]))
+    return info ? "הנה שעות הפעילות והפרטים:\n"+info
+                : "אנחנו ב"+name+" זמינים בשעות הפעילות הרגילות. שלחו הודעה ונאשר לכם זמן מדויק.";
+  if(has(["תור","לקבוע","הזמנה","להזמין","פגישה"]))
+    return "בשמחה! לקביעת תור ב"+name+" כתבו לנו שם, יום ושעה שמתאימים לכם — ונאשר לכם מיד. מתי נוח לכם?";
+  if(has(["איפה","כתובת","מיקום","להגיע","חניה"]))
+    return info ? "הנה הפרטים להגעה:\n"+info
+                : name+" מחכה לכם! שלחו הודעה ונשלח לכם כתובת מדויקת והוראות הגעה.";
+  if(has(["טלפון","וואטסאפ","להתקשר","מספר","איש קשר"]))
+    return "אפשר להשאיר כאן שם וטלפון ונחזור אליכם בהקדם, או פשוט להמשיך לשאול אותי כאן — אני עונה מיד.";
+  if(has(["תודה","מעולה","אחלה","יופי"]))
+    return "בכיף! שמחתי לעזור. אם תצטרכו עוד משהו מ"+name+" — אני כאן.";
+  if(has(["מי אתה","מה אתה","בוט"]))
+    return "אני הבוט של "+name+" ("+domain+"). אני עונה מיד על מחירים, שעות, תורים וכתובת — גם כשכולם ישנים.";
+  if(info && info.toLowerCase().split(/\s+/).some(function(w){ return w.length>3 && text.indexOf(w)>-1; }))
+    return "לפי הפרטים שלנו:\n"+info+"\n\nעוד משהו שתרצו לדעת?";
+  return "קיבלתי! ב"+name+" נשמח לעזור בזה. בינתיים אפשר לשאול אותי על מחירים, שעות פעילות, קביעת תור או כתובת — או להשאיר שם וטלפון ונחזור אליכם.";
+}
+var botCfg=null;
+function botSay(text, who){
+  var m=document.createElement("div"); m.className="bmsg "+who; m.textContent=text;
+  $("botMsgs").appendChild(m);
+  $("botMsgs").scrollTop=$("botMsgs").scrollHeight;
+}
+function buildBot(cfg, save){
+  botCfg=cfg;
+  $("botChat").classList.add("show");
+  $("botActions").style.display="flex";
+  $("botHeadName").textContent=cfg.name;
+  $("botHeadDomain").textContent=cfg.domain;
+  $("botMsgs").innerHTML="";
+  botSay("שלום וברוכים הבאים ל"+cfg.name+"! אני הבוט של "+cfg.domain+". שאלו אותי על מחירים, שעות או קביעת תור — אני עונה מיד.","bot");
+  if(save){
+    saveCreation({id:"c"+Date.now().toString(36), type:"bot", title:"בוט "+cfg.name,
+      html:botHtml(cfg), createdAt:Date.now()});
+    toast("הבוט מוכן! בדקו אותו כאן — נשמר ביצירות שלי");
+  }
+  $("botInput").focus();
+}
+function botHtml(cfg){
+  var cfgJson=JSON.stringify(cfg).replace(/</g,"\\u003c");
+  return "<!doctype html>\n<html lang=\"he\" dir=\"rtl\"><head><meta charset=\"utf-8\">"+
+  "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"+
+  "<title>"+esc(cfg.name)+"</title><style>"+
+  "body{margin:0;font-family:system-ui,sans-serif;background:#07060d;color:#f4f0e4;display:flex;flex-direction:column;height:100dvh}"+
+  "header{padding:16px 20px;border-bottom:1px solid #2a2444;background:#100e1c}"+
+  "header h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:#a89ec4;font-size:14px}"+
+  "#msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}"+
+  ".m{max-width:85%;padding:11px 15px;border-radius:17px;line-height:1.55;white-space:pre-wrap;word-break:break-word}"+
+  ".bot{align-self:flex-end;background:#161329;border:1px solid #2a2444}.me{align-self:flex-start;background:#6d3df0;color:#fff}"+
+  ".row{display:flex;gap:9px;padding:12px;border-top:1px solid #2a2444}"+
+  "input{flex:1;border:1px solid #2a2444;background:#161329;color:#f4f0e4;border-radius:14px;padding:12px 14px;font-size:16px;min-width:0}"+
+  "button{border:none;border-radius:14px;padding:0 24px;font-weight:900;font-size:15px;background:linear-gradient(135deg,#e6c476,#c9a24b);color:#1c1503;min-height:50px}"+
+  "</style></head><body><header><h1>"+esc(cfg.name)+"</h1><p>"+esc(cfg.domain)+"</p></header>"+
+  "<div id=\"msgs\"></div><div class=\"row\"><input id=\"inp\" placeholder=\"כתבו הודעה… למשל: כמה עולה?\"><button id=\"send\">שלח</button></div>"+
+  "<script>var cfg="+cfgJson+";\nvar botReply="+botReply.toString()+";\n"+
+  "var msgs=document.getElementById('msgs');\n"+
+  "function say(t,who){var d=document.createElement('div');d.className='m '+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}\n"+
+  "function send(){var inp=document.getElementById('inp');var v=inp.value.trim();if(!v)return;inp.value='';say(v,'me');"+
+  "setTimeout(function(){say(botReply(cfg,v),'bot');},450);}\n"+
+  "document.getElementById('send').addEventListener('click',send);\n"+
+  "document.getElementById('inp').addEventListener('keydown',function(e){if(e.key==='Enter')send();});\n"+
+  "say('שלום וברוכים הבאים ל'+cfg.name+'! שאלו אותי על מחירים, שעות או קביעת תור.','bot');\n"+
+  "<\/script></body></html>";
+}
+makeIdeas("botIdeas",[
+  {label:"מספרה", name:"המספרה של דני", domain:"מספרה וטיפוח לגברים",
+   info:"תספורת 60 ש״ח, עיצוב זקן 40 ש״ח, תספורת+זקן 90 ש״ח. פתוח א׳–ה׳ 9:00–20:00, שישי 9:00–14:00. רחוב הרצל 12."},
+  {label:"פיצרייה", name:"פיצה להבה", domain:"פיצרייה ומשלוחים",
+   info:"פיצה משפחתית 55 ש״ח, אישית 35 ש״ח, תוספת 8 ש״ח. משלוח חינם מעל 80 ש״ח, עד 45 דקות. פתוח כל יום 11:00–23:00."},
+  {label:"קליניקת יופי", name:"סטודיו זוהר", domain:"טיפולי פנים ויופי",
+   info:"טיפול פנים 250 ש״ח, פילינג 180 ש״ח. פתוח א׳–ה׳ 10:00–19:00 בתיאום מראש. רחוב ויצמן 5, קומה 2."}
+],function(idea){
+  $("botName").value=idea.name; $("botDomain").value=idea.domain; $("botInfo").value=idea.info;
+  buildBot({name:idea.name, domain:idea.domain, info:idea.info}, true);
+});
+$("botBtn").addEventListener("click", function(){
+  var name=$("botName").value.trim(), domain=$("botDomain").value.trim(), info=$("botInfo").value.trim();
+  if(!name){ toast("תנו לבוט שם"); $("botName").focus(); return; }
+  if(!domain){ toast("מה התחום של הבוט?"); $("botDomain").focus(); return; }
+  buildBot({name:name, domain:domain, info:info}, true);
+});
+function sendBotMsg(){
+  if(!botCfg) return;
+  var v=$("botInput").value.trim(); if(!v) return;
+  $("botInput").value="";
+  botSay(v,"me");
+  setTimeout(function(){ botSay(botReply(botCfg,v),"bot"); }, 500);
+}
+$("botSend").addEventListener("click", sendBotMsg);
+$("botInput").addEventListener("keydown", function(e){ if(e.key==="Enter") sendBotMsg(); });
+$("botDownload").addEventListener("click", function(){
+  if(!botCfg) return;
+  downloadFile(slugify(botCfg.name)+"-bot.html", botHtml(botCfg));
+});
+
+/* ---------- home cards ---------- */
+(function(){
+  var wrap=$("homeCards");
+  HOME_CARDS.forEach(function(card){
+    var b=document.createElement("button"); b.type="button"; b.className="card";
+    b.innerHTML='<span class="ic">'+ICONS[card.id]+'</span><span class="t">'+card.t+'</span><span class="d">'+card.d+'</span><span class="go">'+card.go+"</span>";
+    b.addEventListener("click", function(){ setStudio(card.id); });
+    wrap.appendChild(b);
+  });
+  setStudio("home");
+  updateProjCount();
+})();
 
 init();
 </script>
