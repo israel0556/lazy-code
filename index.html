@@ -404,6 +404,99 @@ body[data-studio="bot"] #studio-bot{display:block}
 }
 .creHead{font-size:16px;font-weight:900;color:var(--gold);margin:20px 0 10px}
 .creHead:first-child{margin-top:0}
+
+/* ---------- home prompt (Maof-style) ---------- */
+.hero{padding-top:24px}
+.greeting{font-size:clamp(25px,4.4vw,36px);font-weight:900;margin:30px 0 16px;text-align:center;line-height:1.25}
+.greeting .gold{color:var(--gold)}
+.promptCard{
+  width:min(780px,100%);margin:0 auto;text-align:right;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:24px;padding:16px 18px 14px;
+  box-shadow:0 20px 55px rgba(0,0,0,.5);
+}
+.promptCard:focus-within{border-color:var(--gold2)}
+#homePrompt{
+  width:100%;border:none;background:transparent;color:var(--text);resize:none;
+  font-family:inherit;font-size:18px;line-height:1.55;min-height:78px;padding:6px 4px;
+}
+#homePrompt:focus{outline:none}
+#homePrompt::placeholder{color:#6f6591}
+.promptBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.typeRow{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+.typeRow button{
+  padding:7px 15px;min-height:38px;border-radius:999px;font-size:14px;font-weight:700;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+}
+.typeRow button.active{background:var(--gold);color:#1c1503;border-color:var(--gold)}
+#homeCreateBtn{
+  flex:0 0 auto;border:none;border-radius:14px;padding:13px 34px;min-height:50px;
+  font-size:17px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#1c1503;box-shadow:0 6px 22px rgba(230,196,118,.3);
+}
+.toolsHead{text-align:center;font-size:19px;font-weight:900;margin:38px 0 4px}
+.toolsHead .gold{color:var(--gold)}
+.cards{margin-top:18px}
+
+/* ---------- auth ---------- */
+#userWrap{position:relative;flex:0 0 auto}
+#userChip{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 8px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  font-size:14px;font-weight:800;min-height:42px;max-width:190px;
+}
+#userChip:hover{border-color:var(--gold2)}
+#userChip img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+#userChip .initial{
+  width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;font-weight:900;font-size:15px;
+}
+#userName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#userMenu{
+  position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:60;min-width:228px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;
+  box-shadow:0 22px 55px rgba(0,0,0,.6);display:none;
+}
+#userMenu.show{display:block}
+#userMenu .umHead{padding:9px 12px 11px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#umName{font-weight:900;font-size:15.5px;word-break:break-word}
+#umEmail{font-size:13px;color:var(--muted);direction:ltr;text-align:right;word-break:break-all}
+#userMenu>button{
+  display:block;width:100%;text-align:right;padding:11px 12px;border:none;border-radius:11px;
+  background:transparent;color:var(--text);font-size:15px;font-weight:700;min-height:44px;
+}
+#userMenu>button:hover{background:var(--panel2);color:var(--gold)}
+.authSheet{width:min(450px,100%)}
+.authTabs{display:flex;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:18px}
+.authTabs button{
+  flex:1;border:none;background:transparent;color:var(--muted);font-size:15px;font-weight:800;
+  padding:9px;border-radius:10px;min-height:42px;
+}
+.authTabs button.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503}
+.authField{margin-bottom:13px}
+.authField label{display:block;font-weight:800;font-size:14.5px;margin-bottom:7px}
+.authField input{
+  width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  border-radius:14px;padding:13px 15px;font-family:inherit;font-size:16px;
+}
+.authField input::placeholder{color:#6f6591}
+#authErr{
+  display:none;margin:0 0 13px;padding:11px 14px;border-radius:13px;font-size:14.5px;font-weight:700;
+  color:var(--err);border:1px solid var(--err);background:rgba(255,107,122,.08);line-height:1.5;
+}
+#authErr.show{display:block}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13.5px;font-weight:700;margin:20px 0 16px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+#googleBtnWrap{display:flex;justify-content:center;min-height:46px;align-items:center}
+#googleBtnWrap .gNote{color:var(--muted);font-size:14px;text-align:center;line-height:1.55}
+.resultBox video{object-fit:contain}
+@media (max-width:560px){
+  #homeCreateBtn{width:100%}
+  .typeRow{justify-content:center}
+  #userChip{max-width:132px;padding-inline-end:9px}
+  .greeting{margin-top:22px}
+}
+
 @media (max-width:900px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:860px){
   .twoCol{grid-template-columns:1fr}
@@ -459,6 +552,20 @@ body[data-studio="bot"] #studio-bot{display:block}
   <button class="head-btn" id="homeBtn" type="button" style="display:none">בית</button>
   <button class="head-btn" id="projectsBtn" type="button">היצירות<span class="my"> שלי</span> <span class="badge" id="projCount">0</span></button>
   <button class="head-btn primary" id="newBtn" type="button">+ חדש</button>
+  <button class="head-btn primary" id="authBtn" type="button">התחברות</button>
+  <div id="userWrap" style="display:none">
+    <button id="userChip" type="button" aria-haspopup="menu" aria-label="תפריט המשתמש">
+      <img id="userPic" alt="" style="display:none">
+      <span class="initial" id="userInitial"></span>
+      <span id="userName"></span>
+      <span aria-hidden="true">▾</span>
+    </button>
+    <div id="userMenu" role="menu">
+      <div class="umHead"><div id="umName"></div><div id="umEmail"></div></div>
+      <button type="button" id="umCreations">היצירות שלי</button>
+      <button type="button" id="umLogout">התנתקות</button>
+    </div>
+  </div>
 </header>
 
 <nav id="mobileTabs" aria-label="מעבר בין מסכים">
@@ -555,9 +662,25 @@ body[data-studio="bot"] #studio-bot{display:block}
 <section class="studio" id="studio-home" aria-label="מסך בית">
   <div class="wrap">
     <div class="hero">
-      <h2>מה עושים היום,<br><span class="gold">עצלנים?</span></h2>
-      <p>שישה כלים, לחיצה אחת כל אחד. כותבים משפט — ומקבלים אתר, סרטון, אווטאר, תמונה, קריינות או בוט. בלי הגדרות, בלי לדעת כלום.</p>
+      <h2>מתארים במילים.<br><span class="gold">לעצלנים בונים בשבילכם.</span></h2>
+      <p>אתר, משחק, אפליקציה, סרטון או תמונה — ממשפט אחד. בלי הגדרות, בלי לדעת לתכנת, בלי לקום מהכיסא.</p>
     </div>
+    <p class="greeting" id="greeting">היי, מה עושים <span class="gold">היום?</span></p>
+    <div class="promptCard">
+      <textarea id="homePrompt" rows="3" placeholder="למשל: בנה לי אתר למספרה עם קביעת תורים… או: סרטון של רחפן מעל ירושלים בשקיעה" aria-label="מה ליצור?"></textarea>
+      <div class="promptBar">
+        <div class="typeRow" id="homeTypeRow" role="group" aria-label="סוג היצירה">
+          <button type="button" data-htype="auto" class="active">אוטומטי</button>
+          <button type="button" data-htype="site">אתר</button>
+          <button type="button" data-htype="game">משחק</button>
+          <button type="button" data-htype="app">אפליקציה</button>
+          <button type="button" data-htype="video">סרטון</button>
+          <button type="button" data-htype="image">תמונה</button>
+        </div>
+        <button id="homeCreateBtn" type="button">צור לי</button>
+      </div>
+    </div>
+    <p class="toolsHead">או בחרו כלי <span class="gold">לעצלנים</span></p>
     <div class="cards" id="homeCards"></div>
   </div>
 </section>
@@ -719,9 +842,41 @@ body[data-studio="bot"] #studio-bot{display:block}
   </div>
 </div>
 
+<!-- auth -->
+<div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-label="התחברות והרשמה">
+  <div class="sheet authSheet">
+    <h2 id="authTitle">ברוכים הבאים</h2>
+    <p class="sub" id="authSub">התחברו כדי שנכיר אתכם בשם.</p>
+    <div class="authTabs" role="group" aria-label="התחברות או הרשמה">
+      <button type="button" id="authTabLogin" class="active">התחברות</button>
+      <button type="button" id="authTabRegister">הרשמה</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="authField" id="authNameField" style="display:none">
+        <label for="authName">שם מלא</label>
+        <input type="text" id="authName" autocomplete="name" placeholder="למשל: ישראל תורג׳מן">
+      </div>
+      <div class="authField">
+        <label for="authEmail">אימייל</label>
+        <input type="email" id="authEmail" autocomplete="email" placeholder="name@example.com" dir="ltr" style="text-align:left">
+      </div>
+      <div class="authField">
+        <label for="authPassword">סיסמה</label>
+        <input type="password" id="authPassword" autocomplete="current-password" placeholder="לפחות 6 תווים">
+      </div>
+      <p id="authErr" role="alert"></p>
+      <button class="bigBtn" id="authSubmit" type="submit" style="margin-top:4px">התחבר</button>
+    </form>
+    <div class="divider">או</div>
+    <div id="googleBtnWrap"><div id="googleBtn"></div></div>
+    <div class="closeRow"><button class="btnGhost" type="button" data-close style="padding:11px 26px;border-radius:12px;font-weight:800">סגור</button></div>
+  </div>
+</div>
+
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 "use strict";
 var API = "https://maof-api.onrender.com";
@@ -1415,7 +1570,7 @@ function renderCreationsInto(wrap, creations){
   });
 }
 function downloadCreation(c){
-  var name=slugify(c.title||CRE_LABEL[c.type])+"."+(CRE_EXT[c.type]||"bin");
+  var name=slugify(c.title||CRE_LABEL[c.type])+"."+(c.ext||CRE_EXT[c.type]||"bin");
   if(c.type==="bot" && c.html){ downloadFile(name, c.html); return; }
   if(c.dataUrl){ downloadDataUrl(c.dataUrl, name); return; }
   if(c.url){ downloadUrl(c.url, name); return; }
@@ -1480,7 +1635,9 @@ function taskUI(prefix){
       clearInterval(timer);
       if(withTimer){
         timer=setInterval(function(){
-          txt.textContent=baseMsg+" ("+Math.round((Date.now()-started)/1000)+" שניות)";
+          var sec=Math.round((Date.now()-started)/1000);
+          var clock=sec>=60 ? Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2)+" דקות" : sec+" שניות";
+          txt.textContent=baseMsg+" ("+clock+")";
         },1000);
       }
     },
@@ -1566,42 +1723,246 @@ makeIdeas("vidIdeas",[
   {label:"עיר עתידנית בלילה", prompt:"עיר עתידנית בלילה עם אורות ניאון סגולים וזהובים, מכוניות מעופפות, גשם קל, אווירה קולנועית"},
   {label:"פרסומת לקפה", prompt:"פרסומת יוקרתית לקפה: פולי קפה נופלים בהילוך איטי, קפה נמזג לכוס זכוכית, אדים עולים, רקע כהה ותאורה חמה"}
 ],function(idea){ $("vidPrompt").value=idea.prompt; runVideo(); });
+function vidExtractUrl(d){
+  if(!d) return null;
+  return d.url||d.videoUrl||d.outputUrl||d.resultUrl||
+    (d.result&&d.result.url)||(d.data&&d.data.url)||null;
+}
+function vidExtractId(d){ return d&&(d.id||d.taskId||d.videoId||d.task_id)||null; }
+function vidExtractStatus(d){ return String((d&&(d.status||d.state||d.phase))||"").toLowerCase(); }
+async function apiPostOnce(path, body, task, timeoutMs){
+  var ctrl=new AbortController(); task.ctrl=ctrl;
+  var t=setTimeout(function(){ctrl.abort();}, timeoutMs||150000);
+  try{
+    var res=await fetch(API+path,{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body), signal:ctrl.signal
+    });
+    clearTimeout(t);
+    var data=null; try{ data=await res.json(); }catch(e){}
+    if(res.ok && data) return data;
+    throw new Error((data&&(data.error||data.message))||("היצירה נכשלה (קוד "+res.status+")"));
+  }catch(e){ clearTimeout(t); throw e; }
+}
+async function serverVideo(prompt, deadline){
+  await wakeGeneric(vidTask);
+  if(vidTask.cancelled) throw new Error("cancelled");
+  vidUI.update("יוצר את הסרטון שלכם…");
+  var data=await apiPost("/api/video",
+    {prompt:prompt, duration:vidDur.get(), aspectRatio:vidAspect.get()}, vidTask, 180000);
+  var url=vidExtractUrl(data), id=vidExtractId(data);
+  if(url) return url;
+  if(!id) throw new Error("הסרטון לא התחיל");
+  while(Date.now()<deadline){
+    if(vidTask.cancelled) throw new Error("cancelled");
+    await sleep(5000);
+    if(vidTask.cancelled) throw new Error("cancelled");
+    var st=null;
+    try{ st=await apiGet("/api/video/"+encodeURIComponent(id), vidTask); }
+    catch(e){
+      if(vidTask.cancelled) throw new Error("cancelled");
+      vidUI.update("בודק את הסרטון…");
+      continue;
+    }
+    var status=vidExtractStatus(st);
+    url=vidExtractUrl(st);
+    if(url && (/complet|succeed|done|ready|finish|success/.test(status) || !status)) return url;
+    if(/fail|error|cancel/.test(status)) throw new Error("server-failed");
+    if(/queue|wait|pending/.test(status)) vidUI.update("הסרטון בתור ליצירה…");
+    else vidUI.update("הסרטון מתבשל…");
+  }
+  throw new Error("timeout");
+}
+async function loadFallbackImage(prompt){
+  try{
+    vidUI.update("מצייר תמונה לסרטון…");
+    var data=await apiPostOnce("/api/image",
+      {prompt:prompt+". צילום קולנועי, חד ומפורט, בלי טקסט", size:"1024x1024"}, vidTask, 150000);
+    var url=vidExtractUrl(data);
+    if(!url) return null;
+    var res=await fetch(url);
+    if(!res.ok) return null;
+    var blob=await res.blob();
+    var objUrl=URL.createObjectURL(blob);
+    var img=await new Promise(function(resolve){
+      var im=new Image();
+      im.onload=function(){ resolve(im); };
+      im.onerror=function(){ resolve(null); };
+      im.src=objUrl;
+    });
+    return img;
+  }catch(e){
+    if(vidTask.cancelled) throw new Error("cancelled");
+    return null;
+  }
+}
+function wrapCanvasText(ctx, text, maxWidth){
+  var words=String(text).split(/\s+/), lines=[], line="";
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxWidth && line){ lines.push(line); line=w; }
+    else line=test;
+  });
+  if(line) lines.push(line);
+  return lines.slice(0,3);
+}
+async function makeLocalVideo(prompt){
+  if(typeof MediaRecorder==="undefined" || !HTMLCanvasElement.prototype.captureStream)
+    throw new Error("הדפדפן הזה לא תומך ביצירת סרטון. נסו שוב.");
+  var aspect=vidAspect.get();
+  var W=aspect==="9:16"?720:aspect==="1:1"?960:1280;
+  var H=aspect==="9:16"?1280:aspect==="1:1"?960:720;
+  var img=await loadFallbackImage(prompt);
+  if(vidTask.cancelled) throw new Error("cancelled");
+  var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  var durSec=Math.max(5, Math.min(Number(vidDur.get())||6, 10));
+  var stream=canvas.captureStream(30);
+  var mimes=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"];
+  var mime="";
+  for(var i=0;i<mimes.length;i++){
+    if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mimes[i])){ mime=mimes[i]; break; }
+  }
+  var rec=mime?new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000})
+              :new MediaRecorder(stream);
+  var chunks=[];
+  rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+  var stopped=new Promise(function(resolve){ rec.onstop=function(){ resolve(); }; });
+  var title=prompt.length>70?prompt.slice(0,70)+"…":prompt;
+  var sparks=[];
+  for(var k=0;k<70;k++) sparks.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,sp:.012+Math.random()*.03,ph:Math.random()*6.28});
+  function drawFrame(t){
+    var prog=Math.min(t/durSec,1);
+    var g=ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,"#1b1238"); g.addColorStop(.55,"#0d0a1f"); g.addColorStop(1,"#2a2110");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    if(img){
+      var scale=Math.max(W/img.width,H/img.height)*(1.10+0.14*prog);
+      var w=img.width*scale, h=img.height*scale;
+      var x=(W-w)/2 + (prog-.5)*W*0.045;
+      var y=(H-h)/2 - prog*H*0.03;
+      ctx.drawImage(img,x,y,w,h);
+    }else{
+      for(var j=0;j<5;j++){
+        var cx=W*(0.18+0.16*j)+Math.sin(t*0.35+j*1.7)*W*0.05;
+        var cy=H*(0.30+0.11*((j*2)%3))+Math.cos(t*0.28+j)*H*0.05;
+        var rad=Math.min(W,H)*(0.20+0.05*Math.sin(t*0.5+j));
+        var rg=ctx.createRadialGradient(cx,cy,10,cx,cy,rad);
+        rg.addColorStop(0,j%2?"rgba(230,196,118,.5)":"rgba(139,92,246,.55)");
+        rg.addColorStop(1,"rgba(0,0,0,0)");
+        ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(cx,cy,rad,0,6.29); ctx.fill();
+      }
+    }
+    sparks.forEach(function(sp){
+      var yy=((sp.y - t*sp.sp)%1+1)%1;
+      var xx=sp.x + Math.sin(t*0.8+sp.ph)*0.008;
+      ctx.fillStyle="rgba(244,220,160,"+(0.35+0.4*Math.abs(Math.sin(t*1.6+sp.ph)))+")";
+      ctx.beginPath(); ctx.arc(xx*W,yy*H,sp.r,0,6.29); ctx.fill();
+    });
+    var shade=ctx.createLinearGradient(0,H*0.52,0,H);
+    shade.addColorStop(0,"rgba(5,4,12,0)"); shade.addColorStop(1,"rgba(5,4,12,.86)");
+    ctx.fillStyle=shade; ctx.fillRect(0,H*0.52,W,H*0.48);
+    var inP=Math.min(Math.max((t-0.35)/0.9,0),1);
+    var ease=1-Math.pow(1-inP,3);
+    ctx.save();
+    ctx.globalAlpha=ease;
+    var fontSize=Math.round(Math.min(W,H)*0.052);
+    ctx.font="900 "+fontSize+"px Heebo, sans-serif";
+    ctx.textAlign="center"; ctx.direction="rtl";
+    var lines=wrapCanvasText(ctx,title,W*0.84);
+    var lineH=fontSize*1.32;
+    var baseY=H-Math.min(W,H)*0.10-(lines.length-1)*lineH+(1-ease)*34;
+    ctx.fillStyle="#e6c476";
+    ctx.fillRect(W/2-42, baseY-lineH-16, 84, 5);
+    ctx.fillStyle="#f7f2e2";
+    ctx.shadowColor="rgba(0,0,0,.65)"; ctx.shadowBlur=16;
+    lines.forEach(function(ln,idx){ ctx.fillText(ln,W/2,baseY+idx*lineH); });
+    ctx.restore();
+  }
+  drawFrame(0);
+  rec.start(250);
+  var startedAt=performance.now(), lastPct=-1;
+  await new Promise(function(resolve,reject){
+    function frame(now){
+      var t=(now-startedAt)/1000;
+      if(vidTask.cancelled){ try{rec.stop();}catch(e){} reject(new Error("cancelled")); return; }
+      drawFrame(Math.min(t,durSec));
+      var pct=Math.round(Math.min(t/durSec,1)*100);
+      if(pct!==lastPct){ lastPct=pct; vidUI.update("יוצר סרטון אנימציה מהתמונה… "+pct+"%"); }
+      if(t>=durSec){ try{rec.stop();}catch(e){} resolve(); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+  await stopped;
+  var type=(rec.mimeType||mime||"video/webm").split(";")[0];
+  var blob=new Blob(chunks,{type:type});
+  if(blob.size<8000) throw new Error("יצירת הסרטון נכשלה. נסו שוב.");
+  return {url:URL.createObjectURL(blob), blob:blob, ext:type.indexOf("mp4")>-1?"mp4":"webm"};
+}
+function showVidResult(url){
+  var player=$("vidPlayer");
+  var aspect=vidAspect.get();
+  player.style.aspectRatio=aspect.replace(":","/");
+  player.style.width=aspect==="9:16"?"min(380px,100%)":aspect==="1:1"?"min(540px,100%)":"min(760px,100%)";
+  player.src=url;
+  $("vidResult").classList.add("show");
+  player.play().catch(function(){});
+}
 async function runVideo(){
   if(vidTask.running) return;
   var prompt=$("vidPrompt").value.trim();
   if(!prompt){ toast("תארו במשפט אחד מה יקרה בסרטון"); $("vidPrompt").focus(); return; }
-  vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.title=prompt.slice(0,42);
+  vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.ext="mp4";
+  vidTask.title=prompt.slice(0,42);
   $("vidBtn").disabled=true; $("vidResult").classList.remove("show");
+  $("vidDownload").textContent="הורד MP4";
   vidUI.onCancel(function(){ vidTask.cancelled=true; if(vidTask.ctrl) vidTask.ctrl.abort(); vidUI.update("מבטל…"); });
   try{
     vidUI.show("מתחיל…", true);
-    await wakeGeneric(vidTask);
-    vidUI.update("יוצר את הסרטון שלכם…");
-    var data=await apiPost("/api/video",{prompt:prompt, duration:vidDur.get(), aspectRatio:vidAspect.get()},vidTask,180000);
-    var url=data.url||null, id=data.id||data.taskId||data.videoId;
-    if(!url && !id) throw new Error("הסרטון לא התחיל. נסו שוב.");
-    var started=Date.now();
-    while(!url){
-      if(vidTask.cancelled) throw new Error("cancelled");
-      if(Date.now()-started>8*60*1000) throw new Error("זה לוקח יותר מדי זמן. נסו שוב.");
-      await sleep(5000);
-      if(vidTask.cancelled) throw new Error("cancelled");
-      var st=null;
-      try{ st=await apiGet("/api/video/"+encodeURIComponent(id), vidTask); }
-      catch(e){ if(vidTask.cancelled) throw new Error("cancelled"); continue; }
-      var status=String((st&&st.status)||"").toLowerCase();
-      if(st && st.url && /complet|succeed|done|ready|finish|success/.test(status)) url=st.url;
-      else if(st && st.url && !status) url=st.url;
-      else if(/fail|error|cancel/.test(status)) throw new Error("יצירת הסרטון נכשלה. נסו תיאור אחר.");
-      else vidUI.update("הסרטון מתבשל…"+(status?"":""));
+    var deadline=Date.now()+10*60*1000;
+    var url=null, lastErr=null;
+    for(var attempt=1; attempt<=2 && !url; attempt++){
+      try{ url=await serverVideo(prompt, deadline); }
+      catch(e){
+        if(vidTask.cancelled || (e&&e.message==="cancelled")) throw new Error("cancelled");
+        lastErr=e;
+        if(attempt<2 && Date.now()<deadline-45000){
+          vidUI.update("מנסה שוב ליצור את הסרטון…");
+          await sleep(4000);
+        }
+      }
     }
-    vidTask.url=url;
-    var player=$("vidPlayer"); player.src=url;
-    $("vidResult").classList.add("show");
-    vidUI.hide();
-    saveCreation({id:"c"+Date.now().toString(36), type:"video", title:vidTask.title, prompt:prompt, url:url, createdAt:Date.now()});
-    toast("הסרטון מוכן! נשמר ביצירות שלי");
-    player.play().catch(function(){});
+    if(url){
+      vidTask.url=url; vidTask.ext="mp4";
+      showVidResult(url);
+      vidUI.hide();
+      saveCreation({id:"c"+Date.now().toString(36), type:"video", title:vidTask.title,
+        prompt:prompt, url:url, ext:"mp4", createdAt:Date.now()});
+      toast("הסרטון מוכן! נשמר ביצירות שלי");
+    }else{
+      vidUI.update("יוצר סרטון אנימציה מהתמונה…");
+      var local=await makeLocalVideo(prompt);
+      vidTask.url=local.url; vidTask.ext=local.ext;
+      $("vidDownload").textContent="הורד "+local.ext.toUpperCase();
+      showVidResult(local.url);
+      vidUI.hide();
+      var creation={id:"c"+Date.now().toString(36), type:"video", title:vidTask.title,
+        prompt:prompt, ext:local.ext, createdAt:Date.now()};
+      if(local.blob.size<1400000){
+        try{
+          creation.dataUrl=await new Promise(function(resolve){
+            var fr=new FileReader();
+            fr.onload=function(){ resolve(fr.result); };
+            fr.onerror=function(){ resolve(null); };
+            fr.readAsDataURL(local.blob);
+          });
+          if(!creation.dataUrl) delete creation.dataUrl;
+        }catch(e2){}
+      }
+      saveCreation(creation);
+      toast("הסרטון מוכן — יצרנו אנימציה מהתמונה");
+    }
   }catch(e){
     if(vidTask.cancelled || (e&&e.message==="cancelled")){ vidUI.hide(); toast("בוטל. אפשר לנסות סרטון אחר."); }
     else vidUI.error("אופס — "+friendlyErr(e), runVideo);
@@ -1610,7 +1971,9 @@ async function runVideo(){
   }
 }
 $("vidBtn").addEventListener("click", runVideo);
-$("vidDownload").addEventListener("click", function(){ if(vidTask.url) downloadUrl(vidTask.url, slugify(vidTask.title||"video")+".mp4"); });
+$("vidDownload").addEventListener("click", function(){
+  if(vidTask.url) downloadUrl(vidTask.url, slugify(vidTask.title||"video")+"."+(vidTask.ext||"mp4"));
+});
 $("vidAgain").addEventListener("click", function(){ $("vidResult").classList.remove("show"); $("vidPrompt").value=""; $("vidPrompt").focus(); });
 
 /* ---------- image studio ---------- */
@@ -1932,6 +2295,260 @@ $("botDownload").addEventListener("click", function(){
   setStudio("home");
   updateProjCount();
 })();
+
+
+/* ---------- auth ---------- */
+var AUTH_KEY="lazy-auth-v1";
+var authUser=null, authToken=null, authMode="login";
+var googleClientId=null, googleInited=false;
+function firstName(n){ return String(n||"").trim().split(/\s+/)[0]||""; }
+function loadAuth(){
+  try{
+    var raw=localStorage.getItem(AUTH_KEY);
+    if(!raw) return;
+    var d=JSON.parse(raw);
+    if(d && d.token && d.user && d.user.name){ authToken=d.token; authUser=d.user; }
+  }catch(e){}
+}
+function renderAuthUI(){
+  var logged=!!authUser;
+  $("authBtn").style.display=logged?"none":"";
+  $("userWrap").style.display=logged?"":"none";
+  $("projectsBtn").style.display=logged?"none":"";
+  if(logged){
+    var fn=firstName(authUser.name);
+    $("userName").textContent=fn;
+    $("umName").textContent=authUser.name;
+    $("umEmail").textContent=authUser.email||"";
+    if(authUser.picture){
+      $("userPic").src=authUser.picture;
+      $("userPic").style.display="";
+      $("userInitial").style.display="none";
+    }else{
+      $("userPic").style.display="none";
+      $("userInitial").style.display="";
+      $("userInitial").textContent=fn.charAt(0)||"?";
+    }
+    $("greeting").innerHTML="היי "+esc(fn)+", מה עושים <span class=\"gold\">היום?</span>";
+  }else{
+    $("greeting").innerHTML="היי, מה עושים <span class=\"gold\">היום?</span>";
+  }
+}
+function saveAuth(token,user){
+  authToken=token; authUser=user;
+  try{ localStorage.setItem(AUTH_KEY, JSON.stringify({token:token,user:user})); }catch(e){}
+  renderAuthUI();
+}
+function authError(msg){
+  var el=$("authErr");
+  if(msg){ el.textContent=msg; el.classList.add("show"); }
+  else{ el.textContent=""; el.classList.remove("show"); }
+}
+function setAuthMode(mode){
+  authMode=mode;
+  $("authTabLogin").classList.toggle("active", mode==="login");
+  $("authTabRegister").classList.toggle("active", mode==="register");
+  $("authNameField").style.display=mode==="register"?"":"none";
+  $("authTitle").textContent=mode==="register"?"מצטרפים לעצלנים":"ברוכים הבאים";
+  $("authSub").textContent=mode==="register"
+    ? "דקה אחת של הרשמה — ואחר כך רק עצלנות."
+    : "התחברו כדי שנכיר אתכם בשם.";
+  $("authSubmit").textContent=mode==="register"?"הירשם":"התחבר";
+  $("authPassword").setAttribute("autocomplete", mode==="register"?"new-password":"current-password");
+  authError("");
+  if(googleInited) renderGoogleBtn();
+}
+async function authFetch(path, body){
+  var ctrl=new AbortController();
+  var t=setTimeout(function(){ctrl.abort();}, 90000);
+  try{
+    var res=await fetch(API+path,{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body), signal:ctrl.signal
+    });
+    clearTimeout(t);
+    var data=null; try{ data=await res.json(); }catch(e){}
+    if(res.ok && data && data.token && data.user) return data;
+    var serverMsg=data&&((data.message&&/[\u0590-\u05FF]/.test(data.message))?data.message:
+      (data.error&&/[\u0590-\u05FF]/.test(data.error))?data.error:null);
+    if(serverMsg) throw new Error(serverMsg);
+    if(res.status===401) throw new Error("האימייל או הסיסמה לא נכונים. נסו שוב.");
+    if(res.status===409) throw new Error("האימייל הזה כבר רשום. נסו להתחבר.");
+    if(res.status===400) throw new Error("משהו בפרטים לא תקין. בדקו אימייל וסיסמה של 6 תווים לפחות.");
+    throw new Error("ההתחברות נכשלה כרגע. נסו שוב בעוד רגע.");
+  }catch(e){
+    clearTimeout(t);
+    if(e && e.name==="AbortError") throw new Error("זה לוקח זמן. נסו שוב בעוד רגע.");
+    throw e;
+  }
+}
+function finishAuth(data, isNew){
+  saveAuth(data.token, data.user);
+  $("authOverlay").classList.remove("show");
+  $("userMenu").classList.remove("show");
+  toast((isNew?"ברוך הבא, ":"ברוך שובך, ")+firstName(data.user.name)+"!");
+}
+async function submitAuth(e){
+  e.preventDefault();
+  var email=$("authEmail").value.trim();
+  var password=$("authPassword").value;
+  var name=$("authName").value.trim();
+  if(authMode==="register" && !name){ authError("כתבו את השם שלכם."); $("authName").focus(); return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ authError("כתבו אימייל תקין."); $("authEmail").focus(); return; }
+  if(password.length<6){ authError("הסיסמה צריכה להיות לפחות 6 תווים."); $("authPassword").focus(); return; }
+  var btn=$("authSubmit");
+  btn.disabled=true; btn.textContent="רגע…"; authError("");
+  try{
+    var data=authMode==="register"
+      ? await authFetch("/api/auth/register",{name:name,email:email,password:password})
+      : await authFetch("/api/auth/login",{email:email,password:password});
+    finishAuth(data, authMode==="register");
+  }catch(err){
+    authError((err&&err.message)||"ההתחברות נכשלה. נסו שוב.");
+  }finally{
+    btn.disabled=false;
+    btn.textContent=authMode==="register"?"הירשם":"התחבר";
+  }
+}
+function renderGoogleBtn(){
+  var wrap=$("googleBtn");
+  wrap.innerHTML="";
+  if(!window.google || !google.accounts || !google.accounts.id) return;
+  google.accounts.id.renderButton(wrap,{
+    theme:"filled_black", size:"large", shape:"pill", locale:"he",
+    text:authMode==="register"?"signup_with":"signin_with", width:300
+  });
+}
+async function onGoogleCredential(resp){
+  if(!resp || !resp.credential){ authError("ההתחברות עם Google לא הושלמה. נסו שוב."); return; }
+  var btn=$("authSubmit");
+  btn.disabled=true; btn.textContent="מתחבר עם Google…"; authError("");
+  try{
+    var data=await authFetch("/api/auth/google",{credential:resp.credential});
+    finishAuth(data,false);
+  }catch(err){
+    authError((err&&err.message)||"ההתחברות עם Google נכשלה. נסו שוב.");
+  }finally{
+    btn.disabled=false;
+    btn.textContent=authMode==="register"?"הירשם":"התחבר";
+  }
+}
+async function ensureGoogle(){
+  if(googleInited){ renderGoogleBtn(); return; }
+  try{
+    if(!googleClientId){
+      var ctrl=new AbortController();
+      var t=setTimeout(function(){ctrl.abort();}, 60000);
+      var res=await fetch(API+"/api/auth/config",{method:"GET",signal:ctrl.signal});
+      clearTimeout(t);
+      var data=null; try{ data=await res.json(); }catch(e){}
+      googleClientId=data&&data.googleClientId;
+    }
+    if(!googleClientId) throw new Error("no-client");
+    for(var i=0;i<40;i++){
+      if(window.google && google.accounts && google.accounts.id) break;
+      await sleep(250);
+    }
+    if(!(window.google && google.accounts && google.accounts.id)) throw new Error("no-gis");
+    google.accounts.id.initialize({
+      client_id:googleClientId, callback:onGoogleCredential, auto_select:false
+    });
+    googleInited=true;
+    renderGoogleBtn();
+  }catch(e){
+    $("googleBtn").innerHTML='<span class="gNote">התחברות עם Google לא זמינה כרגע — אפשר להיכנס באימייל וסיסמה.</span>';
+  }
+}
+function openAuth(mode){
+  setAuthMode(mode||"login");
+  $("authOverlay").classList.add("show");
+  ensureGoogle();
+  setTimeout(function(){ $(authMode==="register"?"authName":"authEmail").focus(); },60);
+}
+$("authBtn").addEventListener("click", function(){ openAuth("login"); });
+$("authTabLogin").addEventListener("click", function(){ setAuthMode("login"); });
+$("authTabRegister").addEventListener("click", function(){ setAuthMode("register"); });
+$("authForm").addEventListener("submit", submitAuth);
+$("userChip").addEventListener("click", function(e){
+  e.stopPropagation();
+  $("userMenu").classList.toggle("show");
+});
+document.addEventListener("click", function(e){
+  if(!$("userWrap").contains(e.target)) $("userMenu").classList.remove("show");
+});
+$("umCreations").addEventListener("click", function(){
+  $("userMenu").classList.remove("show");
+  renderProjects();
+  $("projectsOverlay").classList.add("show");
+});
+$("umLogout").addEventListener("click", function(){
+  authUser=null; authToken=null;
+  try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
+  if(window.google && google.accounts && google.accounts.id && google.accounts.id.disableAutoSelect)
+    google.accounts.id.disableAutoSelect();
+  $("userMenu").classList.remove("show");
+  renderAuthUI();
+  toast("התנתקתם. נתראה בקרוב!");
+});
+loadAuth();
+renderAuthUI();
+
+/* ---------- home prompt ---------- */
+var homeType="auto";
+var HOME_PLACEHOLDERS={
+  auto:"למשל: בנה לי אתר למספרה עם קביעת תורים… או: סרטון של רחפן מעל ירושלים בשקיעה",
+  site:"למשל: בנה לי אתר יוקרתי למספרה עם שירותים, מחירים וקביעת תור…",
+  game:"למשל: משחק נחש צבעוני עם ניקוד וכפתורי מגע לנייד…",
+  app:"למשל: אפליקציית מתכונים עם חיפוש, קטגוריות ומועדפים…",
+  video:"למשל: רחפן טס מעל ירושלים בשקיעה, אור זהוב, תנועה קולנועית…",
+  image:"למשל: אריה מלכותי עם כתר זהב על רקע שחור, תאורה דרמטית…"
+};
+document.querySelectorAll("#homeTypeRow button").forEach(function(b){
+  b.addEventListener("click", function(){
+    homeType=b.getAttribute("data-htype");
+    document.querySelectorAll("#homeTypeRow button").forEach(function(x){
+      x.classList.toggle("active", x===b);
+    });
+    $("homePrompt").placeholder=HOME_PLACEHOLDERS[homeType]||HOME_PLACEHOLDERS.auto;
+    $("homePrompt").focus();
+  });
+});
+function detectHomeType(text){
+  if(homeType!=="auto") return homeType;
+  if(/סרטון|וידאו|קליפ|אנימציה|רחפן טס|מצלמה טסה/.test(text)) return "video";
+  if(/תמונה|ציור|צייר|לוגו|איור|פוסטר/.test(text)) return "image";
+  if(/משחק|נחש|snake|פאקמן|טטריס|קפיצה|מרוץ/i.test(text)) return "game";
+  if(/אפליקציה|מערכת|ניהול|מחשבון|רשימת|יומן|מתכונים|טיימר|ממיר/.test(text)) return "app";
+  return "site";
+}
+function submitHomePrompt(){
+  var text=$("homePrompt").value.trim();
+  if(!text){ toast("כתבו משפט אחד — מה ליצור?"); $("homePrompt").focus(); return; }
+  var type=detectHomeType(text);
+  $("homePrompt").value="";
+  if(type==="video"){
+    $("vidPrompt").value=text;
+    setStudio("video");
+    runVideo();
+  }else if(type==="image"){
+    $("imgPrompt").value=text;
+    setStudio("image");
+    runImage();
+  }else{
+    if(state.building){ toast("חכו שהבנייה תסתיים, או בטלו אותה"); return; }
+    setStudio("code");
+    setKind(type);
+    state.project=null; state.activeFile="index.html";
+    showProject(); setView("preview");
+    addUserMsg(text);
+    if(isMobile()) setMobileTab("chat");
+    runBuild(text,{isChange:false});
+  }
+}
+$("homeCreateBtn").addEventListener("click", submitHomePrompt);
+$("homePrompt").addEventListener("keydown", function(e){
+  if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); submitHomePrompt(); }
+});
 
 init();
 </script>
