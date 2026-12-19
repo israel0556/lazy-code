@@ -1095,7 +1095,7 @@ function downloadFile(filename, content, type){
   var a=document.createElement("a"); a.href=url; a.download=filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(url);},4000);
-  toast("הקובץ "+filename+" ירד למכשיר");
+  toast("ירד להורדות ✓");
 }
 function downloadHtml(){
   if(!state.project) return;
@@ -1542,17 +1542,146 @@ function loadCreations(){
   try{ var raw=localStorage.getItem(CRE_KEY); var arr=raw?JSON.parse(raw):[]; return Array.isArray(arr)?arr:[]; }
   catch(e){ return []; }
 }
-function saveCreation(c){
-  var list=loadCreations().filter(function(x){return x.id!==c.id;});
+/* The media files themselves live in IndexedDB on the device, keyed by
+   creation id; localStorage only keeps the small metadata. That is what
+   makes "הורד" in היצירות שלי work days later, not just right after
+   creating. */
+var mediaCache={};    /* id -> Blob, loaded ahead so the download tap is synchronous */
+var mediaMissing={};  /* id -> true once we know no file is stored (old creations) */
+var mediaDBPromise=null;
+function openMediaDB(){
+  if(mediaDBPromise) return mediaDBPromise;
+  mediaDBPromise=new Promise(function(resolve){
+    if(!window.indexedDB){ resolve(null); return; }
+    var req;
+    try{ req=indexedDB.open("lazy-media-v1",1); }catch(e){ resolve(null); return; }
+    req.onupgradeneeded=function(){ req.result.createObjectStore("files"); };
+    req.onsuccess=function(){ resolve(req.result); };
+    req.onerror=function(){ resolve(null); };
+    req.onblocked=function(){ resolve(null); };
+  });
+  return mediaDBPromise;
+}
+function mediaTx(mode, fn){
+  return openMediaDB().then(function(db){
+    if(!db) return null;
+    return new Promise(function(resolve){
+      try{
+        var tx=db.transaction("files",mode);
+        var req=fn(tx.objectStore("files"));
+        tx.oncomplete=function(){ resolve(req?req.result:true); };
+        tx.onerror=function(){ resolve(null); };
+        tx.onabort=function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+  });
+}
+function mediaPut(id, blob){
+  if(!blob) return Promise.resolve(false);
+  mediaCache[id]=blob; delete mediaMissing[id];
+  return mediaTx("readwrite", function(s){ return s.put(blob,id); })
+    .then(function(r){ return r!==null; });
+}
+function mediaGet(id){
+  if(mediaCache[id]) return Promise.resolve(mediaCache[id]);
+  return mediaTx("readonly", function(s){ return s.get(id); }).then(function(blob){
+    if(blob && blob.size){ mediaCache[id]=blob; return blob; }
+    return null;
+  });
+}
+function mediaDelete(id){
+  delete mediaCache[id]; delete mediaMissing[id];
+  return mediaTx("readwrite", function(s){ return s.delete(id); });
+}
+function fetchBlob(url){
+  return fetch(url).then(function(res){
+    if(!res.ok) throw new Error("bad");
+    return res.blob();
+  }).then(function(blob){
+    if(!blob || !blob.size) throw new Error("empty");
+    return blob;
+  });
+}
+function persistCreation(c){
+  var before=loadCreations();
+  var list=before.filter(function(x){return x.id!==c.id;});
   list.unshift(c);
-  try{ localStorage.setItem(CRE_KEY, JSON.stringify(list.slice(0,40))); }
+  var kept=list.slice(0,40);
+  try{ localStorage.setItem(CRE_KEY, JSON.stringify(kept)); }
   catch(e){
-    try{ localStorage.setItem(CRE_KEY, JSON.stringify(list.slice(0,8))); }catch(e2){}
+    kept=list.slice(0,8);
+    try{ localStorage.setItem(CRE_KEY, JSON.stringify(kept)); }catch(e2){}
   }
+  var keptIds={}; kept.forEach(function(x){keptIds[x.id]=true;});
+  before.forEach(function(x){ if(!keptIds[x.id] && x.id!==c.id) mediaDelete(x.id); });
   updateProjCount();
+}
+function saveCreation(c, blob){
+  if(!blob){ persistCreation(c); return; }
+  mediaCache[c.id]=blob; delete mediaMissing[c.id];
+  var meta={}; Object.keys(c).forEach(function(k){meta[k]=c[k];});
+  if(window.indexedDB){ delete meta.dataUrl; delete meta.html; }
+  persistCreation(meta);
+  mediaPut(c.id, blob).then(function(ok){
+    if(!ok && (c.dataUrl || c.html)) persistCreation(c);
+  });
 }
 var CRE_LABEL={video:"סרטון", image:"תמונה", voice:"קריינות", avatar:"אווטאר", bot:"בוט"};
 var CRE_EXT={video:"mp4", image:"png", voice:"mp3", avatar:"png", bot:"html"};
+function extFromBlob(blob, fallback){
+  var t=(blob&&blob.type)||"";
+  if(t.indexOf("mp4")>-1) return "mp4";
+  if(t.indexOf("webm")>-1) return "webm";
+  if(t.indexOf("quicktime")>-1) return "mov";
+  if(t.indexOf("png")>-1) return "png";
+  if(t.indexOf("jpeg")>-1 || t.indexOf("jpg")>-1) return "jpg";
+  if(t.indexOf("webp")>-1) return "webp";
+  if(t.indexOf("mpeg")>-1 || t.indexOf("mp3")>-1) return "mp3";
+  if(t.indexOf("wav")>-1) return "wav";
+  if(t.indexOf("ogg")>-1) return "ogg";
+  if(t.indexOf("html")>-1) return "html";
+  return fallback||"bin";
+}
+function creationFilename(c, blob){
+  var base=String(c.title||CRE_LABEL[c.type]||"יצירה")
+    .replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"-").replace(/-+/g,"-")
+    .replace(/^-+|-+$/g,"").slice(0,60) || (CRE_LABEL[c.type]||"יצירה");
+  var ext=blob ? extFromBlob(blob, c.ext||CRE_EXT[c.type])
+               : (c.ext||CRE_EXT[c.type]||"bin");
+  return base+"."+ext;
+}
+function downloadBlob(blob, filename){
+  var obj=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=obj; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(obj);},60000);
+  toast("ירד להורדות ✓");
+}
+function creationBtnLabel(c){
+  return (mediaMissing[c.id] && !mediaCache[c.id]) ? "צור מחדש והורד" : "הורד";
+}
+/* When היצירות שלי opens, pull every file into memory (from IndexedDB,
+   or once from its server URL for older creations) so the download tap
+   itself fires synchronously. Creations with no file anywhere are
+   marked, and their button becomes "צור מחדש והורד". */
+function preloadCreation(c, btn){
+  function refresh(){ if(btn && btn.isConnected) btn.textContent=creationBtnLabel(c); }
+  if(mediaCache[c.id]){ refresh(); return; }
+  mediaGet(c.id).then(function(blob){
+    if(blob){ refresh(); return; }
+    if(c.dataUrl){
+      return fetchBlob(c.dataUrl)
+        .then(function(b){ return mediaPut(c.id,b); })
+        .then(refresh).catch(refresh);
+    }
+    if(c.html){ refresh(); return; }
+    if(!c.url){ mediaMissing[c.id]=true; refresh(); return; }
+    return fetchBlob(c.url)
+      .then(function(b){ return mediaPut(c.id,b); })
+      .then(refresh)
+      .catch(function(){ mediaMissing[c.id]=true; refresh(); });
+  });
+}
 function renderCreationsInto(wrap, creations){
   var h=document.createElement("div"); h.className="creHead"; h.textContent="יצירות";
   wrap.appendChild(h);
@@ -1562,44 +1691,83 @@ function renderCreationsInto(wrap, creations){
     var dateStr=date.toLocaleDateString("he-IL")+" · "+("0"+date.getHours()).slice(-2)+":"+("0"+date.getMinutes()).slice(-2);
     item.innerHTML='<div class="info"><div class="nm">'+esc(c.title||CRE_LABEL[c.type]||"יצירה")+'</div>'+
       '<div class="mt">'+esc(CRE_LABEL[c.type]||c.type)+" · "+esc(dateStr)+"</div></div>";
-    var dl=document.createElement("button"); dl.type="button"; dl.className="open"; dl.textContent="הורד";
+    var dl=document.createElement("button"); dl.type="button"; dl.className="open";
+    dl.textContent=creationBtnLabel(c);
     dl.addEventListener("click", function(){ downloadCreation(c); });
     var del=document.createElement("button"); del.type="button"; del.className="del"; del.textContent="מחק";
     del.addEventListener("click", function(){
       try{ localStorage.setItem(CRE_KEY, JSON.stringify(loadCreations().filter(function(x){return x.id!==c.id;}))); }catch(e){}
+      mediaDelete(c.id);
       updateProjCount(); renderProjects(); toast("היצירה נמחקה");
     });
     item.appendChild(dl); item.appendChild(del);
     wrap.appendChild(item);
+    preloadCreation(c, dl);
   });
 }
 function downloadCreation(c){
-  var name=slugify(c.title||CRE_LABEL[c.type])+"."+(c.ext||CRE_EXT[c.type]||"bin");
-  if(c.type==="bot" && c.html){ downloadFile(name, c.html); return; }
-  if(c.dataUrl){ downloadDataUrl(c.dataUrl, name); return; }
-  if(c.url){ downloadUrl(c.url, name); return; }
-  toast("אין קובץ להורדה ליצירה הזאת");
+  var blob=mediaCache[c.id];
+  if(blob){ downloadBlob(blob, creationFilename(c, blob)); return; }
+  if(c.type==="bot" && c.html){ downloadFile(creationFilename(c), c.html); return; }
+  if(c.dataUrl){ downloadDataUrl(c.dataUrl, creationFilename(c)); return; }
+  if(c.url && !mediaMissing[c.id]){
+    toast("מוריד את הקובץ…");
+    fetchBlob(c.url).then(function(b){
+      mediaPut(c.id, b);
+      downloadBlob(b, creationFilename(c, b));
+    }).catch(function(){
+      mediaMissing[c.id]=true;
+      recreateCreation(c);
+    });
+    return;
+  }
+  mediaGet(c.id).then(function(b){
+    if(b){ downloadBlob(b, creationFilename(c, b)); return; }
+    recreateCreation(c);
+  });
+}
+/* Old creation whose file was never kept on the device: recreate it
+   from the saved prompt in its studio and download the fresh file.
+   The new file replaces the old entry, so next time it just downloads. */
+function recreateCreation(c){
+  var prompt=c.prompt||c.title||"";
+  $("projectsOverlay").classList.remove("show");
+  if(c.type==="video" && prompt){
+    setStudio("video"); $("vidPrompt").value=prompt;
+    vidTask.autoDownload=true; vidTask.replaceId=c.id;
+    toast("יוצר את הסרטון מחדש — בסיום הוא ירד אוטומטית");
+    runVideo();
+  }else if(c.type==="image" && prompt){
+    setStudio("image"); $("imgPrompt").value=prompt;
+    imgTask.autoDownload=true; imgTask.replaceId=c.id;
+    toast("יוצר את התמונה מחדש — בסיום היא תרד אוטומטית");
+    runImage();
+  }else if(c.type==="voice" && prompt){
+    setStudio("voice"); $("voiceText").value=prompt;
+    voiceTask.autoDownload=true; voiceTask.replaceId=c.id;
+    toast("מקליט את הקריינות מחדש — בסיום היא תרד אוטומטית");
+    runVoice();
+  }else if(c.type==="avatar"){
+    setStudio("avatar");
+    toast("העלו את התמונה שוב — והאווטאר ירד מיד");
+  }else{
+    setStudio(c.type==="bot" ? "bot" : "home");
+    toast("בואו ניצור את זה מחדש בלחיצה אחת");
+  }
 }
 function downloadDataUrl(dataUrl, filename){
   var a=document.createElement("a"); a.href=dataUrl; a.download=filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  toast("הקובץ "+filename+" ירד למכשיר");
+  toast("ירד להורדות ✓");
 }
-async function downloadUrl(url, filename){
+function downloadUrl(url, filename){
   toast("מוריד את הקובץ…");
-  try{
-    var res=await fetch(url);
-    if(!res.ok) throw new Error("bad");
-    var blob=await res.blob();
-    var obj=URL.createObjectURL(blob);
-    var a=document.createElement("a"); a.href=obj; a.download=filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){URL.revokeObjectURL(obj);},4000);
-    toast("הקובץ "+filename+" ירד למכשיר");
-  }catch(e){
+  fetchBlob(url).then(function(blob){
+    downloadBlob(blob, filename);
+  }).catch(function(){
     var a2=document.createElement("a"); a2.href=url; a2.download=filename; a2.target="_blank"; a2.rel="noopener";
     document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
-  }
+  });
 }
 
 /* ---------- shared task runner ---------- */
@@ -1919,6 +2087,8 @@ async function runVideo(){
   var prompt=$("vidPrompt").value.trim();
   if(!prompt){ toast("תארו במשפט אחד מה יקרה בסרטון"); $("vidPrompt").focus(); return; }
   vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.blob=null; vidTask.ext="mp4";
+  var replaceId=vidTask.replaceId||null, autoDl=!!vidTask.autoDownload;
+  vidTask.replaceId=null; vidTask.autoDownload=false;
   vidTask.title=prompt.slice(0,42);
   $("vidBtn").disabled=true; $("vidResult").classList.remove("show");
   $("vidDownload").textContent="הורד סרטון";
@@ -1943,10 +2113,11 @@ async function runVideo(){
       vidTask.url=url; vidTask.ext="mp4";
       showVidResult(url);
       vidUI.hide();
-      prefetchVideoBlob(url);
-      saveCreation({id:"c"+Date.now().toString(36), type:"video", title:vidTask.title,
-        prompt:prompt, url:url, ext:"mp4", createdAt:Date.now()});
-      toast("הסרטון מוכן! נשמר ביצירות שלי");
+      var creation={id:replaceId||("c"+Date.now().toString(36)), type:"video",
+        title:vidTask.title, prompt:prompt, url:url, ext:"mp4", createdAt:Date.now()};
+      saveCreation(creation);
+      prefetchVideoBlob(url, creation, autoDl);
+      toast(autoDl ? "הסרטון נוצר מחדש — מוריד…" : "הסרטון מוכן! נשמר ביצירות שלי");
     }else{
       vidUI.update("יוצר סרטון אנימציה מהתמונה…");
       var local=await makeLocalVideo(prompt);
@@ -1954,21 +2125,11 @@ async function runVideo(){
       showVidResult(local.url);
       updateVidShareBtn();
       vidUI.hide();
-      var creation={id:"c"+Date.now().toString(36), type:"video", title:vidTask.title,
-        prompt:prompt, ext:local.ext, createdAt:Date.now()};
-      if(local.blob.size<1400000){
-        try{
-          creation.dataUrl=await new Promise(function(resolve){
-            var fr=new FileReader();
-            fr.onload=function(){ resolve(fr.result); };
-            fr.onerror=function(){ resolve(null); };
-            fr.readAsDataURL(local.blob);
-          });
-          if(!creation.dataUrl) delete creation.dataUrl;
-        }catch(e2){}
-      }
-      saveCreation(creation);
-      toast("הסרטון מוכן — יצרנו אנימציה מהתמונה");
+      var creation={id:replaceId||("c"+Date.now().toString(36)), type:"video",
+        title:vidTask.title, prompt:prompt, ext:local.ext, createdAt:Date.now()};
+      saveCreation(creation, local.blob);
+      if(autoDl) downloadBlob(local.blob, creationFilename(creation, local.blob));
+      else toast("הסרטון מוכן — יצרנו אנימציה מהתמונה");
     }
   }catch(e){
     if(vidTask.cancelled || (e&&e.message==="cancelled")){ vidUI.hide(); toast("בוטל. אפשר לנסות סרטון אחר."); }
@@ -1996,20 +2157,24 @@ function updateVidShareBtn(){
   if(f && navigator.canShare){ try{ show=navigator.canShare({files:[f]}); }catch(e){} }
   $("vidShare").style.display=show?"":"none";
 }
-function prefetchVideoBlob(url){
-  /* Fetch the server video into memory right away, so the download tap
-     later can fire synchronously inside the user's tap (mobile browsers
-     block downloads triggered after an await). */
-  fetch(url).then(function(res){
-    if(!res.ok) throw new Error("bad");
-    return res.blob();
-  }).then(function(blob){
-    if(vidTask.url!==url) return;
-    vidTask.blob=blob;
-    if(blob.type && blob.type.indexOf("webm")>-1) vidTask.ext="webm";
-    else if(blob.type && blob.type.indexOf("mp4")>-1) vidTask.ext="mp4";
-    updateVidShareBtn();
-  }).catch(function(){ /* download tap will retry the fetch */ });
+function prefetchVideoBlob(url, creation, autoDl){
+  /* Fetch the server video into memory and onto the device right away,
+     so the download tap later fires synchronously inside the user's tap
+     (mobile browsers block downloads triggered after an await), and so
+     היצירות שלי can download it again any time. */
+  fetchBlob(url).then(function(blob){
+    if(creation) mediaPut(creation.id, blob);
+    if(vidTask.url===url){
+      vidTask.blob=blob;
+      if(blob.type && blob.type.indexOf("webm")>-1) vidTask.ext="webm";
+      else if(blob.type && blob.type.indexOf("mp4")>-1) vidTask.ext="mp4";
+      updateVidShareBtn();
+    }
+    if(autoDl && creation) downloadBlob(blob, creationFilename(creation, blob));
+  }).catch(function(){
+    if(autoDl) toast("הסרטון מוכן — לחצו על הורד סרטון");
+    /* otherwise the download tap retries the fetch */
+  });
 }
 function saveVideoBlob(){
   var obj=URL.createObjectURL(vidTask.blob);
@@ -2047,7 +2212,7 @@ $("vidShare").addEventListener("click", function(){
 $("vidAgain").addEventListener("click", function(){ $("vidResult").classList.remove("show"); $("vidPrompt").value=""; $("vidPrompt").focus(); });
 
 /* ---------- image studio ---------- */
-var imgTask={cancelled:false, ctrl:null, running:false, url:null, title:""};
+var imgTask={cancelled:false, ctrl:null, running:false, url:null, blob:null, title:""};
 var imgStyle=makeChips("imgStyleRow",[
   {label:"ריאליסטי",value:"צילום ריאליסטי, חד ומפורט, תאורה מקצועית"},
   {label:"יוקרתי שחור־זהב",value:"סגנון יוקרתי שחור וזהב, תאורה דרמטית"},
@@ -2066,7 +2231,9 @@ async function runImage(){
   if(imgTask.running) return;
   var prompt=$("imgPrompt").value.trim();
   if(!prompt){ toast("תארו במשפט אחד מה לצייר"); $("imgPrompt").focus(); return; }
-  imgTask.running=true; imgTask.cancelled=false; imgTask.url=null; imgTask.title=prompt.slice(0,42);
+  imgTask.running=true; imgTask.cancelled=false; imgTask.url=null; imgTask.blob=null; imgTask.title=prompt.slice(0,42);
+  var replaceId=imgTask.replaceId||null, autoDl=!!imgTask.autoDownload;
+  imgTask.replaceId=null; imgTask.autoDownload=false;
   $("imgBtn").disabled=true; $("imgResult").classList.remove("show");
   imgUI.onCancel(function(){ imgTask.cancelled=true; if(imgTask.ctrl) imgTask.ctrl.abort(); imgUI.update("מבטל…"); });
   try{
@@ -2079,8 +2246,17 @@ async function runImage(){
     $("imgView").src=data.url;
     $("imgResult").classList.add("show");
     imgUI.hide();
-    saveCreation({id:"c"+Date.now().toString(36), type:"image", title:imgTask.title, prompt:prompt, url:data.url, createdAt:Date.now()});
-    toast("התמונה מוכנה! נשמרה ביצירות שלי");
+    var creation={id:replaceId||("c"+Date.now().toString(36)), type:"image",
+      title:imgTask.title, prompt:prompt, url:data.url, createdAt:Date.now()};
+    saveCreation(creation);
+    fetchBlob(data.url).then(function(blob){
+      imgTask.blob=blob;
+      mediaPut(creation.id, blob);
+      if(autoDl) downloadBlob(blob, creationFilename(creation, blob));
+    }).catch(function(){
+      if(autoDl) downloadUrl(data.url, creationFilename(creation));
+    });
+    toast(autoDl ? "התמונה נוצרה מחדש — מוריד…" : "התמונה מוכנה! נשמרה ביצירות שלי");
   }catch(e){
     if(imgTask.cancelled || (e&&e.message==="cancelled")){ imgUI.hide(); toast("בוטל. אפשר לנסות תמונה אחרת."); }
     else imgUI.error("אופס — "+friendlyErr(e), runImage);
@@ -2089,11 +2265,15 @@ async function runImage(){
   }
 }
 $("imgBtn").addEventListener("click", runImage);
-$("imgDownload").addEventListener("click", function(){ if(imgTask.url) downloadUrl(imgTask.url, slugify(imgTask.title||"image")+".png"); });
+$("imgDownload").addEventListener("click", function(){
+  var c={type:"image", title:imgTask.title};
+  if(imgTask.blob){ downloadBlob(imgTask.blob, creationFilename(c, imgTask.blob)); return; }
+  if(imgTask.url) downloadUrl(imgTask.url, creationFilename(c));
+});
 $("imgAgain").addEventListener("click", function(){ $("imgResult").classList.remove("show"); $("imgPrompt").value=""; $("imgPrompt").focus(); });
 
 /* ---------- voice studio ---------- */
-var voiceTask={cancelled:false, ctrl:null, running:false, url:null, title:""};
+var voiceTask={cancelled:false, ctrl:null, running:false, url:null, blob:null, title:""};
 var voiceKind=makeChips("voiceKindRow",[{label:"קול גברי",value:"male"},{label:"קול נשי",value:"female"}],"male");
 var voiceSpeed=makeChips("voiceSpeedRow",[{label:"רגועה",value:0.9},{label:"רגילה",value:1},{label:"מהירה",value:1.1}],1);
 var voiceUI=taskUI("voice");
@@ -2106,7 +2286,9 @@ async function runVoice(){
   if(voiceTask.running) return;
   var text=$("voiceText").value.trim();
   if(!text){ toast("כתבו מה הקריין יגיד"); $("voiceText").focus(); return; }
-  voiceTask.running=true; voiceTask.cancelled=false; voiceTask.url=null; voiceTask.title=text.slice(0,42);
+  voiceTask.running=true; voiceTask.cancelled=false; voiceTask.url=null; voiceTask.blob=null; voiceTask.title=text.slice(0,42);
+  var replaceId=voiceTask.replaceId||null, autoDl=!!voiceTask.autoDownload;
+  voiceTask.replaceId=null; voiceTask.autoDownload=false;
   $("voiceBtn").disabled=true; $("voiceResult").classList.remove("show");
   voiceUI.onCancel(function(){ voiceTask.cancelled=true; if(voiceTask.ctrl) voiceTask.ctrl.abort(); voiceUI.update("מבטל…"); });
   try{
@@ -2119,8 +2301,17 @@ async function runVoice(){
     var player=$("voicePlayer"); player.src=data.url;
     $("voiceResult").classList.add("show");
     voiceUI.hide();
-    saveCreation({id:"c"+Date.now().toString(36), type:"voice", title:voiceTask.title, prompt:text, url:data.url, createdAt:Date.now()});
-    toast("הקריינות מוכנה! נשמרה ביצירות שלי");
+    var creation={id:replaceId||("c"+Date.now().toString(36)), type:"voice",
+      title:voiceTask.title, prompt:text, url:data.url, createdAt:Date.now()};
+    saveCreation(creation);
+    fetchBlob(data.url).then(function(blob){
+      voiceTask.blob=blob;
+      mediaPut(creation.id, blob);
+      if(autoDl) downloadBlob(blob, creationFilename(creation, blob));
+    }).catch(function(){
+      if(autoDl) downloadUrl(data.url, creationFilename(creation));
+    });
+    toast(autoDl ? "הקריינות נוצרה מחדש — מוריד…" : "הקריינות מוכנה! נשמרה ביצירות שלי");
     player.play().catch(function(){});
   }catch(e){
     if(voiceTask.cancelled || (e&&e.message==="cancelled")){ voiceUI.hide(); toast("בוטל. אפשר לנסות שוב."); }
@@ -2130,7 +2321,11 @@ async function runVoice(){
   }
 }
 $("voiceBtn").addEventListener("click", runVoice);
-$("voiceDownload").addEventListener("click", function(){ if(voiceTask.url) downloadUrl(voiceTask.url, slugify(voiceTask.title||"voice")+".mp3"); });
+$("voiceDownload").addEventListener("click", function(){
+  var c={type:"voice", title:voiceTask.title};
+  if(voiceTask.blob){ downloadBlob(voiceTask.blob, creationFilename(c, voiceTask.blob)); return; }
+  if(voiceTask.url) downloadUrl(voiceTask.url, creationFilename(c));
+});
 $("voiceAgain").addEventListener("click", function(){ $("voiceResult").classList.remove("show"); $("voiceText").value=""; $("voiceText").focus(); });
 
 /* ---------- avatar studio ---------- */
@@ -2239,10 +2434,13 @@ $("avFile").addEventListener("change", function(){
 $("avDownload").addEventListener("click", function(){
   if(!avState.img){ toast("קודם העלו תמונה שלכם"); $("avFile").click(); return; }
   drawAvatar();
-  var dataUrl=$("avatarCanvas").toDataURL("image/png");
+  var canvas=$("avatarCanvas");
+  var dataUrl=canvas.toDataURL("image/png");
   downloadDataUrl(dataUrl,"avatar-lazy.png");
-  saveCreation({id:"c"+Date.now().toString(36), type:"avatar", title:"אווטאר "+(AV_BGS[avState.bg].label),
-    dataUrl:dataUrl, createdAt:Date.now()});
+  var creation={id:"c"+Date.now().toString(36), type:"avatar",
+    title:"אווטאר "+(AV_BGS[avState.bg].label), dataUrl:dataUrl, createdAt:Date.now()};
+  if(canvas.toBlob) canvas.toBlob(function(blob){ saveCreation(creation, blob||null); }, "image/png");
+  else saveCreation(creation);
   toast("האווטאר ירד ונשמר ביצירות שלי");
 });
 drawAvatar();
@@ -2290,8 +2488,9 @@ function buildBot(cfg, save){
   $("botMsgs").innerHTML="";
   botSay("שלום וברוכים הבאים ל"+cfg.name+"! אני הבוט של "+cfg.domain+". שאלו אותי על מחירים, שעות או קביעת תור — אני עונה מיד.","bot");
   if(save){
+    var html=botHtml(cfg);
     saveCreation({id:"c"+Date.now().toString(36), type:"bot", title:"בוט "+cfg.name,
-      html:botHtml(cfg), createdAt:Date.now()});
+      html:html, createdAt:Date.now()}, new Blob([html],{type:"text/html"}));
     toast("הבוט מוכן! בדקו אותו כאן — נשמר ביצירות שלי");
   }
   $("botInput").focus();
