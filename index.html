@@ -255,7 +255,8 @@ header{
 .projItem .info{flex:1;min-width:0}
 .projItem .nm{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .projItem .mt{font-size:12.5px;color:var(--muted);margin-top:2px}
-.projItem button{border-radius:10px;padding:7px 14px;font-weight:800;font-size:13.5px;min-height:38px}
+.projItem button,.projItem a.open{border-radius:10px;padding:7px 14px;font-weight:800;font-size:13.5px;min-height:38px}
+.projItem a.open{display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;white-space:nowrap;flex:0 0 auto}
 .projItem .open{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;border:none}
 .projItem .del{background:transparent;border:1px solid var(--line);color:var(--err)}
 .emptyList{text-align:center;color:var(--muted);padding:26px 10px;font-size:15px;line-height:1.6}
@@ -368,9 +369,12 @@ body[data-studio="bot"] #studio-bot{display:block}
 .resultBox img{width:min(560px,100%);height:auto}
 .resultBox audio{width:min(560px,100%);margin-top:6px}
 .resultActions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
-.resultActions button{
+.resultActions button,.resultActions a{
   padding:13px 26px;border-radius:14px;font-weight:900;font-size:15.5px;min-height:50px;
+  display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;
 }
+.dlHint{display:none;margin:12px auto 0;max-width:560px;color:var(--muted);font-size:14px;line-height:1.55}
+.dlHint.show{display:block}
 .dlBtn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;border:none}
 .vidActions{width:min(760px,100%);margin-inline:auto}
 #vidDownload{flex:1 1 100%;padding:17px 26px;font-size:19px;border-radius:16px;box-shadow:0 6px 22px rgba(230,196,118,.3)}
@@ -704,10 +708,11 @@ body[data-studio="bot"] #studio-bot{display:block}
       <div class="resultBox" id="vidResult">
         <video id="vidPlayer" controls playsinline></video>
         <div class="resultActions vidActions">
-          <button class="dlBtn" id="vidDownload" type="button">הורד סרטון</button>
+          <a class="dlBtn" id="vidDownload" href="#" download>הורד סרטון</a>
           <button class="againBtn" id="vidShare" type="button" style="display:none">שיתוף / שמירה</button>
           <button class="againBtn" id="vidAgain" type="button">סרטון נוסף</button>
         </div>
+        <p class="dlHint" id="vidDlHint">לא ירד למכשיר? לחצו ״שיתוף / שמירה״ ובחרו שמירה במכשיר או שליחה לעצמכם בוואטסאפ.</p>
       </div>
     </div>
   </div>
@@ -1650,22 +1655,82 @@ function creationFilename(c, blob){
                : (c.ext||CRE_EXT[c.type]||"bin");
   return base+"."+ext;
 }
-function downloadBlob(blob, filename){
+/* Inside the Muse app frame, WhatsApp's in-app browser and similar
+   webviews, a synthetic blob download is silently swallowed — the tap
+   looks like it worked and no file ever lands. In those places the
+   system share sheet is the path that really saves the file, so the
+   download tap routes through it; a normal browser keeps the plain
+   download. */
+function inRestrictedBrowser(){
+  try{ if(window.self!==window.top) return true; }catch(e){ return true; }
+  var ua=navigator.userAgent||"";
+  return /WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(ua) ||
+         /iPhone|iPad|iPod/.test(ua);
+}
+function fileFromBlob(blob, filename){
+  try{ return new File([blob], filename, {type:blob.type||"application/octet-stream"}); }
+  catch(e){ return null; }
+}
+function canShareFile(file){
+  if(!file || !navigator.canShare) return false;
+  try{ return navigator.canShare({files:[file]}); }catch(e){ return false; }
+}
+function anchorDownload(blob, filename){
   var obj=URL.createObjectURL(blob);
   var a=document.createElement("a"); a.href=obj; a.download=filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(obj);},60000);
-  toast("ירד להורדות ✓");
+}
+function downloadBlob(blob, filename){
+  var file=fileFromBlob(blob, filename);
+  if(inRestrictedBrowser() && canShareFile(file)){
+    toast("בחרו שמירה / הורדה מהרשימה");
+    navigator.share({files:[file], title:filename}).catch(function(e){
+      if(e && e.name==="AbortError") return;
+      anchorDownload(blob, filename);
+      toast("ההורדה התחילה — בדקו בתיקיית ההורדות");
+    });
+    return;
+  }
+  anchorDownload(blob, filename);
+  toast("ההורדה התחילה — בדקו בתיקיית ההורדות ✓");
 }
 function creationBtnLabel(c){
-  return (mediaMissing[c.id] && !mediaCache[c.id]) ? "צור מחדש והורד" : "הורד";
+  var noFile=mediaMissing[c.id] && !mediaCache[c.id] && !c.url && !c.dataUrl && !c.html;
+  return noFile ? "צור מחדש והורד" : "הורד";
 }
 /* When היצירות שלי opens, pull every file into memory (from IndexedDB,
    or once from its server URL for older creations) so the download tap
    itself fires synchronously. Creations with no file anywhere are
    marked, and their button becomes "צור מחדש והורד". */
 function preloadCreation(c, btn){
-  function refresh(){ if(btn && btn.isConnected) btn.textContent=creationBtnLabel(c); }
+  function refresh(){
+    if(!btn || !btn.isConnected) return;
+    btn.textContent=creationBtnLabel(c);
+    /* Point the real link at the file itself, so the user's own tap
+       downloads it — synthetic clicks are swallowed in webviews. */
+    var blob=mediaCache[c.id];
+    if(blob){
+      if(btn._objUrl) URL.revokeObjectURL(btn._objUrl);
+      btn._objUrl=URL.createObjectURL(blob);
+      btn.href=btn._objUrl;
+      btn.setAttribute("download", creationFilename(c, blob));
+      btn.removeAttribute("target");
+    }else if(c.dataUrl){
+      btn.href=c.dataUrl;
+      btn.setAttribute("download", creationFilename(c));
+      btn.removeAttribute("target");
+    }else if(c.url){
+      /* Cross-origin: the download attribute is ignored and the file
+         opens in the browser's own player, where it can be saved —
+         far better than recreating it and burning quota. */
+      btn.href=c.url;
+      btn.setAttribute("download", creationFilename(c));
+      btn.target="_blank"; btn.rel="noopener";
+    }else{
+      btn.href="#"; btn.removeAttribute("target");
+    }
+  }
   if(mediaCache[c.id]){ refresh(); return; }
   mediaGet(c.id).then(function(blob){
     if(blob){ refresh(); return; }
@@ -1691,9 +1756,9 @@ function renderCreationsInto(wrap, creations){
     var dateStr=date.toLocaleDateString("he-IL")+" · "+("0"+date.getHours()).slice(-2)+":"+("0"+date.getMinutes()).slice(-2);
     item.innerHTML='<div class="info"><div class="nm">'+esc(c.title||CRE_LABEL[c.type]||"יצירה")+'</div>'+
       '<div class="mt">'+esc(CRE_LABEL[c.type]||c.type)+" · "+esc(dateStr)+"</div></div>";
-    var dl=document.createElement("button"); dl.type="button"; dl.className="open";
+    var dl=document.createElement("a"); dl.className="open"; dl.href="#";
     dl.textContent=creationBtnLabel(c);
-    dl.addEventListener("click", function(){ downloadCreation(c); });
+    dl.addEventListener("click", function(e){ downloadCreation(c, e, dl); });
     var del=document.createElement("button"); del.type="button"; del.className="del"; del.textContent="מחק";
     del.addEventListener("click", function(){
       try{ localStorage.setItem(CRE_KEY, JSON.stringify(loadCreations().filter(function(x){return x.id!==c.id;}))); }catch(e){}
@@ -1705,22 +1770,38 @@ function renderCreationsInto(wrap, creations){
     preloadCreation(c, dl);
   });
 }
-function downloadCreation(c){
+function downloadCreation(c, e, el){
   var blob=mediaCache[c.id];
-  if(blob){ downloadBlob(blob, creationFilename(c, blob)); return; }
-  if(c.type==="bot" && c.html){ downloadFile(creationFilename(c), c.html); return; }
-  if(c.dataUrl){ downloadDataUrl(c.dataUrl, creationFilename(c)); return; }
-  if(c.url && !mediaMissing[c.id]){
-    toast("מוריד את הקובץ…");
+  if(blob){
+    var file=fileFromBlob(blob, creationFilename(c, blob));
+    if(inRestrictedBrowser() && canShareFile(file)){
+      e.preventDefault();
+      toast("בחרו שמירה / הורדה מהרשימה");
+      navigator.share({files:[file], title:c.title||creationFilename(c, blob)}).catch(function(err){
+        if(err && err.name==="AbortError") return;
+        anchorDownload(blob, creationFilename(c, blob));
+        toast("ההורדה התחילה — בדקו בתיקיית ההורדות");
+      });
+    }else{
+      toast("ההורדה התחילה — בדקו בתיקיית ההורדות ✓");
+    }
+    return; /* otherwise the link itself downloads the file */
+  }
+  if(c.type==="bot" && c.html){ e.preventDefault(); downloadFile(creationFilename(c), c.html); return; }
+  if(c.dataUrl){ toast("ההורדה התחילה — בדקו בתיקיית ההורדות ✓"); return; }
+  if(c.url){
+    /* The link opens the file itself in a new tab; pull a copy onto
+       the device in the background so next time it saves directly. */
+    toast(c.type==="video"
+      ? "הסרטון נפתח — לחצו על ⋮ ואז הורדה, או לחיצה ארוכה ושמירה"
+      : "הקובץ נפתח — שמרו אותו משם למכשיר");
     fetchBlob(c.url).then(function(b){
       mediaPut(c.id, b);
-      downloadBlob(b, creationFilename(c, b));
-    }).catch(function(){
-      mediaMissing[c.id]=true;
-      recreateCreation(c);
-    });
+      if(el && el.isConnected) preloadCreation(c, el);
+    }).catch(function(){});
     return;
   }
+  e.preventDefault();
   mediaGet(c.id).then(function(b){
     if(b){ downloadBlob(b, creationFilename(c, b)); return; }
     recreateCreation(c);
@@ -2086,13 +2167,13 @@ async function runVideo(){
   if(vidTask.running) return;
   var prompt=$("vidPrompt").value.trim();
   if(!prompt){ toast("תארו במשפט אחד מה יקרה בסרטון"); $("vidPrompt").focus(); return; }
-  vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.blob=null; vidTask.ext="mp4";
+  vidTask.running=true; vidTask.cancelled=false; vidTask.url=null; vidTask.blob=null; vidTask.ext="mp4"; vidTask.creation=null;
   var replaceId=vidTask.replaceId||null, autoDl=!!vidTask.autoDownload;
   vidTask.replaceId=null; vidTask.autoDownload=false;
   vidTask.title=prompt.slice(0,42);
   $("vidBtn").disabled=true; $("vidResult").classList.remove("show");
   $("vidDownload").textContent="הורד סרטון";
-  $("vidShare").style.display="none";
+  refreshVidDownload();
   vidUI.onCancel(function(){ vidTask.cancelled=true; if(vidTask.ctrl) vidTask.ctrl.abort(); vidUI.update("מבטל…"); });
   try{
     vidUI.show("מתחיל…", true);
@@ -2115,20 +2196,23 @@ async function runVideo(){
       vidUI.hide();
       var creation={id:replaceId||("c"+Date.now().toString(36)), type:"video",
         title:vidTask.title, prompt:prompt, url:url, ext:"mp4", createdAt:Date.now()};
+      vidTask.creation=creation;
       saveCreation(creation);
+      refreshVidDownload();
       prefetchVideoBlob(url, creation, autoDl);
-      toast(autoDl ? "הסרטון נוצר מחדש — מוריד…" : "הסרטון מוכן! נשמר ביצירות שלי");
+      toast(autoDl ? "הסרטון נוצר מחדש — לחצו על הורד סרטון" : "הסרטון מוכן! נשמר ביצירות שלי");
     }else{
       vidUI.update("יוצר סרטון אנימציה מהתמונה…");
       var local=await makeLocalVideo(prompt);
       vidTask.url=local.url; vidTask.blob=local.blob; vidTask.ext=local.ext;
       showVidResult(local.url);
-      updateVidShareBtn();
       vidUI.hide();
       var creation={id:replaceId||("c"+Date.now().toString(36)), type:"video",
         title:vidTask.title, prompt:prompt, ext:local.ext, createdAt:Date.now()};
+      vidTask.creation=creation;
       saveCreation(creation, local.blob);
-      if(autoDl) downloadBlob(local.blob, creationFilename(creation, local.blob));
+      refreshVidDownload();
+      if(autoDl) promptVidDownload();
       else toast("הסרטון מוכן — יצרנו אנימציה מהתמונה");
     }
   }catch(e){
@@ -2140,7 +2224,15 @@ async function runVideo(){
 }
 $("vidBtn").addEventListener("click", runVideo);
 
-/* ---------- video download (mobile-safe, one tap) ---------- */
+/* ---------- video download (mobile-safe, one tap) ----------
+   The big button is a real link pointed at the file itself, so the
+   user's own tap does the downloading. Synthetic clicks on a blob
+   link are silently swallowed inside the Muse frame and WhatsApp's
+   in-app browser, which is exactly how "הורד" used to fail. There,
+   the tap routes to the system share sheet instead; and when the
+   server file could not be pulled onto the device (CORS), the link
+   opens the file directly in the browser's player, where it saves
+   from the ⋮ menu or a long press. */
 function videoFilename(){
   var s=slugify(vidTask.title||"");
   if(!s || s.indexOf("project-")===0) s="סרטון-לעצלנים";
@@ -2148,66 +2240,112 @@ function videoFilename(){
 }
 function videoFile(){
   if(!vidTask.blob) return null;
-  var type=vidTask.blob.type||("video/"+(vidTask.ext||"mp4"));
-  try{ return new File([vidTask.blob], videoFilename(), {type:type}); }
-  catch(e){ return null; }
+  var blob=vidTask.blob;
+  if(!blob.type) blob=new Blob([blob],{type:"video/"+(vidTask.ext||"mp4")});
+  return fileFromBlob(blob, videoFilename());
+}
+var vidObjUrl=null;
+function refreshVidDownload(){
+  var a=$("vidDownload");
+  if(vidTask.blob){
+    if(vidObjUrl) URL.revokeObjectURL(vidObjUrl);
+    vidObjUrl=URL.createObjectURL(vidTask.blob);
+    a.href=vidObjUrl;
+    a.setAttribute("download", videoFilename());
+    a.removeAttribute("target"); a.removeAttribute("rel");
+  }else if(vidTask.url && vidTask.url.indexOf("blob:")!==0){
+    a.href=vidTask.url;
+    a.setAttribute("download", videoFilename());
+    a.target="_blank"; a.rel="noopener";
+  }else{
+    a.href="#";
+    a.removeAttribute("target"); a.removeAttribute("rel");
+  }
+  updateVidShareBtn();
 }
 function updateVidShareBtn(){
-  var f=videoFile(), show=false;
-  if(f && navigator.canShare){ try{ show=navigator.canShare({files:[f]}); }catch(e){} }
-  $("vidShare").style.display=show?"":"none";
+  var btn=$("vidShare"), show=false, label="שיתוף / שמירה";
+  if(canShareFile(videoFile())) show=true;
+  else if(vidTask.url && vidTask.url.indexOf("blob:")!==0 && navigator.share) show=true;
+  else if(vidTask.blob){ show=true; label="פתח סרטון"; }
+  btn.textContent=label;
+  btn.style.display=show?"":"none";
+  $("vidDlHint").classList.toggle("show", show && label!=="פתח סרטון");
+}
+function promptVidDownload(){
+  /* An automatic download after an await is blocked on phones, and a
+     share sheet needs the user's tap — so bring the button to them. */
+  toast("הסרטון מוכן — לחצו על הורד סרטון");
+  $("vidDownload").scrollIntoView({behavior:"smooth", block:"center"});
 }
 function prefetchVideoBlob(url, creation, autoDl){
   /* Fetch the server video into memory and onto the device right away,
-     so the download tap later fires synchronously inside the user's tap
-     (mobile browsers block downloads triggered after an await), and so
-     היצירות שלי can download it again any time. */
+     so the download tap later saves the file directly, and so
+     היצירות שלי can download it again any time. If the fetch is
+     refused (CORS), the link still opens the file itself. */
   fetchBlob(url).then(function(blob){
     if(creation) mediaPut(creation.id, blob);
     if(vidTask.url===url){
       vidTask.blob=blob;
       if(blob.type && blob.type.indexOf("webm")>-1) vidTask.ext="webm";
       else if(blob.type && blob.type.indexOf("mp4")>-1) vidTask.ext="mp4";
-      updateVidShareBtn();
+      refreshVidDownload();
     }
-    if(autoDl && creation) downloadBlob(blob, creationFilename(creation, blob));
+    if(autoDl) promptVidDownload();
   }).catch(function(){
-    if(autoDl) toast("הסרטון מוכן — לחצו על הורד סרטון");
-    /* otherwise the download tap retries the fetch */
+    if(vidTask.url===url) refreshVidDownload();
+    if(autoDl) promptVidDownload();
   });
 }
-function saveVideoBlob(){
-  var obj=URL.createObjectURL(vidTask.blob);
-  var a=document.createElement("a");
-  a.href=obj; a.download=videoFilename();
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(function(){ URL.revokeObjectURL(obj); }, 60000);
-  toast("הסרטון ירד להורדות ✓");
-  updateVidShareBtn();
-}
-$("vidDownload").addEventListener("click", function(){
-  if(vidTask.blob){ saveVideoBlob(); return; }
-  if(!vidTask.url){ toast("אין סרטון להורדה עדיין"); return; }
-  toast("מכין את הסרטון להורדה…");
-  fetch(vidTask.url).then(function(res){
-    if(!res.ok) throw new Error("bad");
-    return res.blob();
-  }).then(function(blob){
-    vidTask.blob=blob;
-    if(blob.type && blob.type.indexOf("webm")>-1) vidTask.ext="webm";
-    updateVidShareBtn();
-    saveVideoBlob();
-  }).catch(function(){
-    updateVidShareBtn();
-    toast("ההורדה נחסמה — נסו את כפתור השיתוף / שמירה");
-  });
+var vidDlBypass=false;
+$("vidDownload").addEventListener("click", function(e){
+  if(vidDlBypass){ vidDlBypass=false; return; }
+  if(vidTask.blob){
+    var f=videoFile();
+    if(inRestrictedBrowser() && canShareFile(f)){
+      e.preventDefault();
+      toast("בחרו שמירה / הורדה מהרשימה");
+      navigator.share({files:[f], title:vidTask.title||"סרטון לעצלנים"}).catch(function(err){
+        if(err && err.name==="AbortError") return;
+        vidDlBypass=true;
+        $("vidDownload").click();
+      });
+    }else{
+      toast("ההורדה התחילה — בדקו בתיקיית ההורדות ✓");
+    }
+    return; /* otherwise the link itself downloads the file */
+  }
+  if(vidTask.url && vidTask.url.indexOf("blob:")!==0){
+    /* Opens the file in the browser's own player — save it from
+       there. Meanwhile pull a copy onto the device for next time. */
+    toast("הסרטון נפתח — לחצו על ⋮ ואז הורדה, או לחיצה ארוכה ושמירה");
+    prefetchVideoBlob(vidTask.url, vidTask.creation, false);
+    return;
+  }
+  e.preventDefault();
+  toast("אין סרטון להורדה עדיין");
 });
 $("vidShare").addEventListener("click", function(){
   var f=videoFile();
-  if(!f || !navigator.share){ toast("שיתוף לא זמין במכשיר הזה"); return; }
-  navigator.share({files:[f], title:vidTask.title||"סרטון לעצלנים"}).catch(function(e){
-    if(e && e.name!=="AbortError") toast("השיתוף נכשל — נסו שוב את כפתור ההורדה");
-  });
+  if(canShareFile(f)){
+    toast("בחרו שמירה / הורדה מהרשימה");
+    navigator.share({files:[f], title:vidTask.title||"סרטון לעצלנים"}).catch(function(e){
+      if(e && e.name!=="AbortError") toast("השיתוף נכשל — נסו את כפתור ההורדה");
+    });
+    return;
+  }
+  if(vidTask.url && vidTask.url.indexOf("blob:")!==0 && navigator.share){
+    navigator.share({url:vidTask.url, title:vidTask.title||"סרטון לעצלנים"}).catch(function(e){
+      if(e && e.name!=="AbortError") toast("השיתוף נכשל — נסו את כפתור ההורדה");
+    });
+    return;
+  }
+  if(vidObjUrl){
+    window.open(vidObjUrl, "_blank");
+    toast("הסרטון נפתח — לחיצה ארוכה עליו ושמירה למכשיר");
+    return;
+  }
+  toast("שיתוף לא זמין במכשיר הזה — נסו את כפתור ההורדה");
 });
 $("vidAgain").addEventListener("click", function(){ $("vidResult").classList.remove("show"); $("vidPrompt").value=""; $("vidPrompt").focus(); });
 
