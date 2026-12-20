@@ -586,6 +586,18 @@ body[data-studio="bot"] #studio-bot{display:block}
   #projName{display:none}
   #termToggle{display:none}
   .toolBtn{padding:7px 10px;font-size:12.5px}
+  /* mobileTabs already switch preview/code — a second tab row only
+     duplicates them and pushes the action buttons onto a second line */
+  .viewTabs{display:none}
+  #workBar{flex-wrap:nowrap;padding:8px 10px;gap:7px}
+  #workBar .toolBtn{flex:1;justify-content:center;white-space:nowrap}
+  .head-titles h1{font-size:15px}
+  #userName{display:none}
+  #userChip{max-width:none;padding-inline-end:8px}
+  /* in a tool studio the tabs already say where you are; the title was
+     being squeezed to "קלוד קו…" between the header buttons */
+  body:not([data-studio="home"]) .head-titles{display:none}
+  body:not([data-studio="home"]) #homeBtn{margin-inline-start:auto}
 }
 @media (prefers-reduced-motion:reduce){
   .ring,.steps li.doing .ic,#statusDot.busy{animation:none}
@@ -675,7 +687,7 @@ body[data-studio="bot"] #studio-bot{display:block}
         </div>
         <div class="ideas" id="ideas"></div>
       </div>
-      <iframe id="previewFrame" title="תצוגה חיה של הפרויקט" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+      <iframe id="previewFrame" title="תצוגה חיה של הפרויקט" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
       <div id="buildingOverlay">
         <div class="ring" aria-hidden="true"></div>
         <p id="buildingText">הסוכן עובד…</p>
@@ -1136,13 +1148,87 @@ function renderCode(){
 }
 
 /* ---------- preview / project display ---------- */
+/* The preview iframe is sandboxed without allow-same-origin on purpose:
+   generated code must never reach this page's storage (auth token).
+   But in that opaque origin, touching localStorage / sessionStorage /
+   navigator.serviceWorker throws a SecurityError — and generated games
+   routinely read a saved high score at the top of their script, so the
+   whole script died before the start button was ever wired: tap, and
+   nothing happens. This shim runs before any generated code and turns
+   those landmines into harmless in-memory fallbacks, keeps fullscreen /
+   orientation / audio failures from aborting a start handler, opens
+   external links in a new tab instead of replacing (or silently
+   failing to leave) the preview, stops handler-less forms reloading
+   the preview, and reports real script errors back so they can be
+   fixed with one tap. The saved/downloaded HTML stays untouched. */
+var PREVIEW_SHIM = "<script>(function(){" +
+  "function memStore(){var d={};return{" +
+    "getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null;}," +
+    "setItem:function(k,v){d[String(k)]=String(v);}," +
+    "removeItem:function(k){delete d[String(k)];}," +
+    "clear:function(){d={};}," +
+    "key:function(i){var ks=Object.keys(d);return i<ks.length?ks[i]:null;}," +
+    "get length(){return Object.keys(d).length;}};}" +
+  "['localStorage','sessionStorage'].forEach(function(name){var ok=false;" +
+    "try{var s=window[name];s.setItem('__lazy_test__','1');s.removeItem('__lazy_test__');ok=true;}catch(e){}" +
+    "if(!ok){try{Object.defineProperty(window,name,{value:memStore(),configurable:true});}catch(e){}}});" +
+  "try{void navigator.serviceWorker;}catch(e){" +
+    "try{Object.defineProperty(navigator,'serviceWorker',{value:{register:function(){return Promise.resolve({});},ready:Promise.resolve({}),addEventListener:function(){}},configurable:true});}catch(e2){}}" +
+  "try{var proto=Element.prototype,orig=proto.requestFullscreen;" +
+    "if(orig){proto.requestFullscreen=function(){try{var r=orig.apply(this,arguments);if(r&&r.catch)return r.catch(function(){});return r;}catch(e){return Promise.resolve();}};}}catch(e){}" +
+  "try{if(screen.orientation&&screen.orientation.lock){var ol=screen.orientation.lock.bind(screen.orientation);" +
+    "screen.orientation.lock=function(){try{var r=ol.apply(null,arguments);if(r&&r.catch)return r.catch(function(){});return r;}catch(e){return Promise.resolve();}};}}catch(e){}" +
+  "var ctxs=[];" +
+  "try{var AC=window.AudioContext||window.webkitAudioContext;" +
+    "if(AC){var Wrapped=function(){var c=new AC();ctxs.push(c);return c;};Wrapped.prototype=AC.prototype;" +
+    "window.AudioContext=Wrapped;if(window.webkitAudioContext)window.webkitAudioContext=Wrapped;}}catch(e){}" +
+  "document.addEventListener('pointerdown',function(){ctxs.forEach(function(c){if(c.state==='suspended')c.resume();});},true);" +
+  "document.addEventListener('click',function(e){" +
+    "var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;" +
+    "var href=a.getAttribute('href')||'';" +
+    "if(/^(https?:|tel:|mailto:)/i.test(href)){e.preventDefault();window.open(href,'_blank');}},true);" +
+  "document.addEventListener('submit',function(e){if(!e.defaultPrevented)e.preventDefault();});" +
+  "var sent={};" +
+  "function report(msg){msg=String(msg||'').slice(0,300);if(!msg||sent[msg])return;sent[msg]=1;" +
+    "try{parent.postMessage({type:'lazy-preview-error',message:msg},'*');}catch(e){}}" +
+  "window.addEventListener('error',function(e){if(e&&e.message)report(e.message);});" +
+  "window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;report(r&&(r.message||r)||'unhandled rejection');});" +
+"})();<\/script>";
+function previewHtml(html){
+  if(/<head[^>]*>/i.test(html))
+    return html.replace(/<head[^>]*>/i, function(m){ return m+PREVIEW_SHIM; });
+  if(/<html[^>]*>/i.test(html))
+    return html.replace(/<html[^>]*>/i, function(m){ return m+"<head>"+PREVIEW_SHIM+"</head>"; });
+  return PREVIEW_SHIM+html;
+}
+var previewErrorsShown={};
+window.addEventListener("message", function(e){
+  var d=e.data;
+  if(!d || d.type!=="lazy-preview-error") return;
+  if(e.source!==$("previewFrame").contentWindow) return;
+  var msg=String(d.message||"").slice(0,300);
+  if(!msg || /ResizeObserver|fullscreen|play\(\) request|user gesture/i.test(msg)) return;
+  var key=(state.project?state.project.id:"")+msg;
+  if(previewErrorsShown[key]) return;
+  previewErrorsShown[key]=1;
+  term("✕ preview error: "+msg,"err");
+  if(document.body.getAttribute("data-studio")!=="code" || !state.project) return;
+  setStatus("יש באג בתצוגה — אפשר לתקן בלחיצה בצ'אט.","err");
+  var box=addAgentMsg("שמתי לב לבאג בתצוגה החיה:<br><b>"+esc(msg)+"</b><br>לחצו ואתקן אותו עכשיו."+
+    '<br><button type="button" class="retryBtn">תקן לי את הבאג</button>');
+  box.querySelector(".retryBtn").addEventListener("click", function(){
+    if(state.building || !state.project) return;
+    addUserMsg("תקן לי את הבאג");
+    runBuild("יש באג בפרויקט: "+msg+". תקן את הבאג, ודא שכל הכפתורים עובדים בלחיצה ובמגע בנייד, ושמור על אותו עיצוב ורעיון.",{isChange:true});
+  });
+});
 function showProject(){
   var p=state.project;
   var has=!!p;
   $("emptyState").style.display=has?"none":"flex";
   var frame=$("previewFrame");
   frame.style.display=has?"block":"none";
-  if(has) frame.srcdoc=p.html;
+  if(has) frame.srcdoc=previewHtml(p.html);
   $("projName").textContent=has?p.name:"";
   $("downloadBtn").disabled=!has;
   $("publishBtn").disabled=!has;
@@ -1306,9 +1392,18 @@ async function runBuild(userText, opts){
   var isChange=!!opts.isChange && !!state.project;
   var kind=isChange ? state.project.kind : detectKind(userText);
   var basePrompt=isChange ? state.project.prompt : userText;
-  var sendPrompt=isChange
+  /* Generated code runs in a sandboxed preview iframe on a phone:
+     without these rules it ships keyboard-only games and scripts that
+     crash on localStorage before the start button is wired. */
+  var BUILD_RULES="\n\nדרישות טכניות חובה (חשוב מאוד): הקובץ יוצג בתוך תצוגה חיה (iframe) בנייד ובמחשב."+
+    " כל כפתור — במיוחד כפתור ההתחלה — חייב לעבוד בלחיצה ובמגע, לא רק במקלדת."+
+    " במשחק הוסף כפתורי מגע על המסך ו-touch-action:none על אזור המשחק כדי שהמגע לא יגלול את הדף."+
+    " אסור שהקוד יקרוס: עטוף כל שימוש ב-localStorage וב-sessionStorage ב-try/catch עם גיבוי בזיכרון,"+
+    " בלי serviceWorker ובלי קבצים חיצוניים. ודא שכל הפונקציות מוגדרות, שכל הכפתורים מחוברים לאירועים,"+
+    " ושאין שגיאות JavaScript. עברית תקינה ו-RTL מלא.";
+  var sendPrompt=(isChange
     ? "בנה מחדש את הפרויקט הבא בעברית RTL, שמור על אותו רעיון ומבנה כללי, ובצע את השינוי המבוקש.\nהבקשה המקורית: "+state.project.prompt+"\nהשינוי המבוקש: "+userText
-    : userText;
+    : userText)+BUILD_RULES;
 
   state.building=true; state.cancelled=false;
   state.lastRequest={text:userText, isChange:isChange};
