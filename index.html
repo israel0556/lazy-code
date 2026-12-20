@@ -293,6 +293,7 @@ body[data-studio="home"] #newBtn{display:none}
 .studio{flex:1;min-height:0;overflow-y:auto;display:none}
 body[data-studio="home"] #studio-home{display:block}
 body[data-studio="video"] #studio-video{display:block}
+body[data-studio="series"] #studio-series{display:block}
 body[data-studio="avatar"] #studio-avatar{display:block}
 body[data-studio="image"] #studio-image{display:block}
 body[data-studio="voice"] #studio-voice{display:block}
@@ -379,6 +380,49 @@ body[data-studio="bot"] #studio-bot{display:block}
 .vidActions{width:min(760px,100%);margin-inline:auto}
 #vidDownload{flex:1 1 100%;padding:17px 26px;font-size:19px;border-radius:16px;box-shadow:0 6px 22px rgba(230,196,118,.3)}
 #vidShare,#vidAgain{flex:1 1 150px}
+.newBadge{display:inline-block;vertical-align:middle;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503;font-size:12.5px;font-weight:900;border-radius:999px;padding:2px 11px;margin-inline-start:6px}
+.card.featured{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr auto;column-gap:18px;align-items:center;border-color:var(--gold2)}
+.card.featured .ic{grid-row:1/3;width:64px;height:64px}
+.card.featured .ic svg{width:36px;height:36px}
+.card.featured .t{font-size:26px}
+.card.featured .go{grid-row:1/3;margin-top:0;font-size:17px;white-space:nowrap}
+@media (max-width:560px){
+  .card.featured{grid-template-columns:auto 1fr}
+  .card.featured .t{font-size:21px}
+  .card.featured .go{grid-column:2;grid-row:auto}
+}
+.serPlayerBox{display:none;margin-top:20px;text-align:center}
+.serPlayerBox.show{display:block}
+.serNow{font-size:19px;font-weight:900;margin:0 0 12px}
+.serNow .gold{color:var(--gold)}
+#serPlayer{width:min(760px,100%);aspect-ratio:16/9;border-radius:18px;border:1px solid var(--line);background:#000;object-fit:contain}
+#serPlayer.tall{width:min(380px,100%)}
+.serProgress{display:none;margin-top:18px}
+.serProgress.show{display:block}
+.serProgress .cap{font-size:14.5px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.progressTrack{height:12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.progressFill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--purple),var(--gold));transition:width .5s}
+.epGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+@media (max-width:760px){ .epGrid{grid-template-columns:1fr} }
+.epCard{border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,var(--panel2),var(--panel));padding:16px;display:flex;flex-direction:column;gap:10px}
+.epHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.epNum{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:17px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1c1503}
+.epTitle{font-size:18px;font-weight:900;flex:1;min-width:0}
+.epBadge{font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 12px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.epBadge.real{color:#06251a;background:var(--ok);border-color:var(--ok)}
+.epBadge.anim{color:var(--gold);border-color:var(--gold2)}
+.epBadge.creating{color:var(--gold);border-color:var(--gold2)}
+.epBadge.failed{color:var(--err);border-color:var(--err)}
+.epBeat{font-size:14px;color:var(--muted);line-height:1.55;margin:0}
+.epCard video{width:100%;aspect-ratio:16/9;border-radius:14px;border:1px solid var(--line);background:#000;object-fit:contain}
+.epCard video.tall{width:min(250px,100%);margin-inline:auto}
+.epPlaceholder{aspect-ratio:16/9;border-radius:14px;border:1.5px dashed #4a3f78;background:rgba(139,92,246,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);font-size:15px;font-weight:700;text-align:center;padding:16px}
+.epPlaceholder.tall{aspect-ratio:9/16;width:min(250px,100%);margin-inline:auto}
+.epPlaceholder .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold);animation:spin .8s linear infinite}
+.epActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}
+.epActions button,.epActions a{flex:1 1 130px;padding:12px 16px;border-radius:13px;font-weight:900;font-size:15px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;text-align:center}
+.serCrossLink{margin-top:14px;width:100%;padding:13px;border-radius:14px;border:1.5px dashed #4a3f78;background:rgba(139,92,246,.08);color:var(--gold);font-size:16px;font-weight:900;min-height:50px}
+.serCrossLink:hover{border-color:var(--gold2)}
 .againBtn{background:transparent;border:1px solid var(--line);color:var(--text)}
 .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .uploadBox{
@@ -670,7 +714,7 @@ body[data-studio="bot"] #studio-bot{display:block}
   <div class="wrap">
     <div class="hero">
       <h2>מתארים במילים.<br><span class="gold">לעצלנים בונים בשבילכם.</span></h2>
-      <p>אתר, משחק, אפליקציה, סרטון או תמונה — ממשפט אחד. בלי הגדרות, בלי לדעת לתכנת, בלי לקום מהכיסא.</p>
+      <p>אתר, משחק, אפליקציה, סרטון, סדרת סרטים או תמונה — ממשפט אחד. בלי הגדרות, בלי לדעת לתכנת, בלי לקום מהכיסא.</p>
     </div>
     <p class="greeting" id="greeting">היי, מה עושים <span class="gold">היום?</span></p>
     <div class="promptCard">
@@ -682,6 +726,7 @@ body[data-studio="bot"] #studio-bot{display:block}
           <button type="button" data-htype="game">משחק</button>
           <button type="button" data-htype="app">אפליקציה</button>
           <button type="button" data-htype="video">סרטון</button>
+          <button type="button" data-htype="series">סדרת סרטים</button>
           <button type="button" data-htype="image">תמונה</button>
         </div>
         <button id="homeCreateBtn" type="button">צור לי</button>
@@ -703,6 +748,7 @@ body[data-studio="bot"] #studio-bot{display:block}
       <div class="chipRow" id="vidDurRow"><span class="cap">אורך:</span></div>
       <div class="chipRow" id="vidAspectRow"><span class="cap">צורה:</span></div>
       <button class="bigBtn" id="vidBtn" type="button">צור לי סרטון</button>
+      <button class="serCrossLink" id="vidToSeries" type="button">רוצים סדרה שלמה של סרטים? לסדרות סרטים לעצלנים ←</button>
       <div class="ideasRow" id="vidIdeas"><span class="cap">אין רעיון? לחיצה אחת וזה נוצר:</span></div>
       <div class="taskStatus" id="vidStatus"><span class="spin"></span><span class="txt"></span><button type="button" class="cancel">בטל</button><button type="button" class="retry" style="display:none">נסה שוב</button></div>
       <div class="resultBox" id="vidResult">
@@ -714,6 +760,41 @@ body[data-studio="bot"] #studio-bot{display:block}
         </div>
         <p class="dlHint" id="vidDlHint">לא ירד למכשיר? לחצו ״שיתוף / שמירה״ ובחרו שמירה במכשיר או שליחה לעצמכם בוואטסאפ.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- series -->
+<section class="studio" id="studio-series" aria-label="סדרות סרטים לעצלנים">
+  <div class="wrap">
+    <div class="studioHead"><h2>סדרות סרטים <span class="gold">לעצלנים</span></h2>
+    <p>כותבים את הסיפור והדמויות, בוחרים פורמט — ומקבלים סדרה שלמה: פרק אחרי פרק, סרטים ממש, עם אותן דמויות ואותו סיפור שממשיך.</p></div>
+    <div class="panel">
+      <label for="serTitleInput">שם הסדרה <span style="color:var(--muted);font-weight:600">(לא חובה — נמציא לבד)</span></label>
+      <input type="text" id="serTitleInput" placeholder="למשל: האוצר של סבא">
+      <label for="serPrompt" style="margin-top:16px">מה הסיפור? מי הדמויות?</label>
+      <textarea id="serPrompt" rows="4" placeholder="למשל: שני אחים מוצאים מפה ישנה של סבא ויוצאים לחפש אוצר קבור ליד הים באשדוד. האח הגדול אמיץ, הקטן מצחיק ומפחד מהכול…"></textarea>
+      <div class="chipRow" id="serCountRow"><span class="cap">כמה פרקים?</span></div>
+      <div class="chipRow" id="serFormatRow"><span class="cap">פורמט:</span></div>
+      <div class="chipRow" id="serGenreRow"><span class="cap">ז׳אנר:</span></div>
+      <div class="chipRow" id="serDurRow"><span class="cap">אורך כל פרק:</span></div>
+      <button class="bigBtn" id="serBtn" type="button">צור לי את כל הסדרה</button>
+      <div class="ideasRow" id="serIdeas"><span class="cap">אין רעיון? לחיצה אחת והסדרה נוצרת:</span></div>
+      <div class="taskStatus" id="serStatus"><span class="spin"></span><span class="txt"></span><button type="button" class="cancel">בטל</button><button type="button" class="retry" style="display:none">נסה שוב</button></div>
+      <div class="serProgress" id="serProgress">
+        <div class="cap" id="serProgressCap"></div>
+        <div class="progressTrack"><div class="progressFill" id="serProgressFill"></div></div>
+      </div>
+      <div class="serPlayerBox" id="serPlayerBox">
+        <p class="serNow" id="serNow"></p>
+        <video id="serPlayer" controls playsinline></video>
+        <div class="resultActions">
+          <button class="dlBtn" id="serPlayAll" type="button">▶ נגן את כל הסדרה ברצף</button>
+          <button class="againBtn" id="serDownloadAll" type="button">הורד את כל הפרקים</button>
+          <button class="againBtn" id="serAgain" type="button">סדרה חדשה</button>
+        </div>
+      </div>
+      <div class="epGrid" id="serEpisodes"></div>
     </div>
   </div>
 </section>
@@ -1505,6 +1586,7 @@ var STUDIOS={
   home:{title:'הכול <span class="gold">לעצלנים</span>', sub:"משפט אחד — וזה נבנה, מצטלם, מדבר ועונה. בלי הגדרות.", logo:"</>"},
   code:{title:'קלוד קוד <span class="gold">לעצלנים</span>', sub:"משפט אחד — והסוכן כותב, בודק ומציג. בלי טרמינל, בלי התקנות.", logo:"</>"},
   video:{title:'סרטונים <span class="gold">לעצלנים</span>', sub:"מתארים סצנה במשפט אחד — ומקבלים סרטון מוכן.", logo:"▶"},
+  series:{title:'סדרות סרטים <span class="gold">לעצלנים</span>', sub:"כותבים סיפור ופורמט — ומקבלים סדרה שלמה של סרטים ממש.", logo:"▣"},
   avatar:{title:'אווטאר <span class="gold">לעצלנים</span>', sub:"תמונה אחת שלכם — אווטאר מוכן לפרופיל.", logo:"◉"},
   image:{title:'תמונות <span class="gold">לעצלנים</span>', sub:"מתארים תמונה במשפט אחד — ומקבלים אותה.", logo:"▦"},
   voice:{title:'קריינות <span class="gold">לעצלנים</span>', sub:"כותבים טקסט — ומקבלים קריינות מקצועית.", logo:"♪"},
@@ -1513,12 +1595,14 @@ var STUDIOS={
 var ICONS={
   code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>',
   video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="3"/><path d="m17 10 5-3v10l-5-3z"/><path d="m10 9.5 4 2.5-4 2.5z" fill="currentColor" stroke="none"/></svg>',
+  series:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5h18M4.5 4 6 9.5M10 4l1.5 5.5M15.5 4 17 9.5"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10.5 12.5 4.5 2.7-4.5 2.7z" fill="currentColor" stroke="none"/></svg>',
   avatar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>',
   image:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>',
   voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v10M8 7v6M4 10v2M16 7v6M20 10v2M12 17v4"/></svg>',
   bot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M12 4h.01"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M9.5 16.5h5"/></svg>'
 };
 var HOME_CARDS=[
+  {id:"series", featured:true, t:'סדרות סרטים <span class="gold">לעצלנים</span><span class="newBadge">חדש</span>', d:"כותבים סיפור, דמויות ופורמט — ומקבלים סדרה שלמה של סרטים ממש, פרק אחרי פרק, עם נגן שמנגן הכול ברצף.", go:"ליצור סדרה ←"},
   {id:"code", t:'קלוד קוד <span class="gold">לעצלנים</span>', d:"אתר, אפליקציה או משחק ממשפט אחד. הסוכן כותב את כל הקוד, מראה תצוגה חיה ומפרסם.", go:"לבנות משהו ←"},
   {id:"video", t:'סרטונים <span class="gold">לעצלנים</span>', d:"מתארים סצנה במשפט אחד ומקבלים סרטון מוכן לצפייה ולהורדה כ־MP4.", go:"ליצור סרטון ←"},
   {id:"avatar", t:'אווטאר <span class="gold">לעצלנים</span>', d:"מעלים תמונה שלכם, בוחרים רקע ומסגרת זהב — ומורידים אווטאר מוכן לפרופיל.", go:"ליצור אווטאר ←"},
@@ -1997,40 +2081,46 @@ async function apiPostOnce(path, body, task, timeoutMs){
     throw new Error((data&&(data.error||data.message))||("היצירה נכשלה (קוד "+res.status+")"));
   }catch(e){ clearTimeout(t); throw e; }
 }
-async function serverVideo(prompt, deadline){
-  await wakeGeneric(vidTask);
-  if(vidTask.cancelled) throw new Error("cancelled");
-  vidUI.update("יוצר את הסרטון שלכם…");
+async function serverVideoFor(task, prompt, duration, aspect, onUpdate, deadline){
+  await wakeGeneric(task);
+  if(task.cancelled) throw new Error("cancelled");
+  onUpdate("יוצר סרטון ממש…");
   var data=await apiPost("/api/video",
-    {prompt:prompt, duration:vidDur.get(), aspectRatio:vidAspect.get()}, vidTask, 180000);
+    {prompt:prompt, duration:duration, aspectRatio:aspect}, task, 180000);
   var url=vidExtractUrl(data), id=vidExtractId(data);
   if(url) return url;
   if(!id) throw new Error("הסרטון לא התחיל");
   while(Date.now()<deadline){
-    if(vidTask.cancelled) throw new Error("cancelled");
+    if(task.cancelled) throw new Error("cancelled");
     await sleep(5000);
-    if(vidTask.cancelled) throw new Error("cancelled");
+    if(task.cancelled) throw new Error("cancelled");
     var st=null;
-    try{ st=await apiGet("/api/video/"+encodeURIComponent(id), vidTask); }
+    try{ st=await apiGet("/api/video/"+encodeURIComponent(id), task); }
     catch(e){
-      if(vidTask.cancelled) throw new Error("cancelled");
-      vidUI.update("בודק את הסרטון…");
+      if(task.cancelled) throw new Error("cancelled");
+      onUpdate("בודק את הסרטון…");
       continue;
     }
     var status=vidExtractStatus(st);
     url=vidExtractUrl(st);
     if(url && (/complet|succeed|done|ready|finish|success/.test(status) || !status)) return url;
     if(/fail|error|cancel/.test(status)) throw new Error("server-failed");
-    if(/queue|wait|pending/.test(status)) vidUI.update("הסרטון בתור ליצירה…");
-    else vidUI.update("הסרטון מתבשל…");
+    if(/queue|wait|pending/.test(status)) onUpdate("הסרטון בתור ליצירה…");
+    else onUpdate("הסרטון מתבשל…");
   }
   throw new Error("timeout");
 }
-async function loadFallbackImage(prompt){
+function serverVideo(prompt, deadline){
+  return serverVideoFor(vidTask, prompt, vidDur.get(), vidAspect.get(),
+    function(m){ vidUI.update(m); }, deadline);
+}
+async function loadFallbackImage(prompt, task, onUpdate){
+  task=task||vidTask;
+  onUpdate=onUpdate||function(m){ vidUI.update(m); };
   try{
-    vidUI.update("מצייר תמונה לסרטון…");
+    onUpdate("מצייר תמונה לסרטון…");
     var data=await apiPostOnce("/api/image",
-      {prompt:prompt+". צילום קולנועי, חד ומפורט, בלי טקסט", size:"1024x1024"}, vidTask, 150000);
+      {prompt:prompt+". צילום קולנועי, חד ומפורט, בלי טקסט", size:"1024x1024"}, task, 150000);
     var url=vidExtractUrl(data);
     if(!url) return null;
     var res=await fetch(url);
@@ -2045,7 +2135,7 @@ async function loadFallbackImage(prompt){
     });
     return img;
   }catch(e){
-    if(vidTask.cancelled) throw new Error("cancelled");
+    if(task.cancelled) throw new Error("cancelled");
     return null;
   }
 }
@@ -2059,17 +2149,20 @@ function wrapCanvasText(ctx, text, maxWidth){
   if(line) lines.push(line);
   return lines.slice(0,3);
 }
-async function makeLocalVideo(prompt){
+async function makeLocalVideo(prompt, opts){
+  opts=opts||{};
+  var task=opts.task||vidTask;
+  var onUpdate=opts.onUpdate||function(m){ vidUI.update(m); };
   if(typeof MediaRecorder==="undefined" || !HTMLCanvasElement.prototype.captureStream)
     throw new Error("הדפדפן הזה לא תומך ביצירת סרטון. נסו שוב.");
-  var aspect=vidAspect.get();
+  var aspect=opts.aspect||vidAspect.get();
   var W=aspect==="9:16"?720:aspect==="1:1"?960:1280;
   var H=aspect==="9:16"?1280:aspect==="1:1"?960:720;
-  var img=await loadFallbackImage(prompt);
-  if(vidTask.cancelled) throw new Error("cancelled");
+  var img=await loadFallbackImage(opts.imagePrompt||prompt, task, onUpdate);
+  if(task.cancelled) throw new Error("cancelled");
   var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext("2d");
-  var durSec=Math.max(5, Math.min(Number(vidDur.get())||6, 10));
+  var durSec=Math.max(5, Math.min(Number(opts.durSec||vidDur.get())||6, 10));
   var stream=canvas.captureStream(30);
   var mimes=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1","video/mp4",
              "video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
@@ -2082,7 +2175,8 @@ async function makeLocalVideo(prompt){
   var chunks=[];
   rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
   var stopped=new Promise(function(resolve){ rec.onstop=function(){ resolve(); }; });
-  var title=prompt.length>70?prompt.slice(0,70)+"…":prompt;
+  var titleText=opts.title||prompt;
+  var title=titleText.length>70?titleText.slice(0,70)+"…":titleText;
   var sparks=[];
   for(var k=0;k<70;k++) sparks.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,sp:.012+Math.random()*.03,ph:Math.random()*6.28});
   function drawFrame(t){
@@ -2139,10 +2233,10 @@ async function makeLocalVideo(prompt){
   await new Promise(function(resolve,reject){
     function frame(now){
       var t=(now-startedAt)/1000;
-      if(vidTask.cancelled){ try{rec.stop();}catch(e){} reject(new Error("cancelled")); return; }
+      if(task.cancelled){ try{rec.stop();}catch(e){} reject(new Error("cancelled")); return; }
       drawFrame(Math.min(t,durSec));
       var pct=Math.round(Math.min(t/durSec,1)*100);
-      if(pct!==lastPct){ lastPct=pct; vidUI.update("יוצר סרטון אנימציה מהתמונה… "+pct+"%"); }
+      if(pct!==lastPct){ lastPct=pct; onUpdate("יוצר סרטון אנימציה מהתמונה… "+pct+"%"); }
       if(t>=durSec){ try{rec.stop();}catch(e){} resolve(); return; }
       requestAnimationFrame(frame);
     }
@@ -2348,6 +2442,460 @@ $("vidShare").addEventListener("click", function(){
   toast("שיתוף לא זמין במכשיר הזה — נסו את כפתור ההורדה");
 });
 $("vidAgain").addEventListener("click", function(){ $("vidResult").classList.remove("show"); $("vidPrompt").value=""; $("vidPrompt").focus(); });
+
+/* ---------- series studio: סדרות סרטים לעצלנים ----------
+   The user writes a story + characters and picks a format; the studio
+   plans the episodes (opening → complication → climax → ending), then
+   creates each episode as a REAL video through the same engine as the
+   video studio, one after another, with the same characters/story in
+   every prompt for continuity. If the real engine cannot deliver an
+   episode, that episode falls back to a clearly-badged animation from
+   a generated image, with a one-tap "try a real movie again" — never
+   silently presented as a real movie. Every finished episode is saved
+   to היצירות שלי and the series itself is restored on the next visit. */
+var SER_KEY="lazy-series-v1";
+var serTask={cancelled:false, ctrl:null, running:false};
+var serState=null;      /* {id,title,story,genre,format,duration,episodes:[...]} */
+var serPlayIdx=-1;
+var serCount=makeChips("serCountRow",[
+  {label:"2 פרקים",value:2},{label:"3 פרקים",value:3},
+  {label:"4 פרקים",value:4},{label:"5 פרקים",value:5}],3);
+var serFormat=makeChips("serFormatRow",[
+  {label:"סרט רחב 16:9",value:"16:9"},
+  {label:"סטורי / רילס 9:16",value:"9:16"},
+  {label:"ריבוע 1:1",value:"1:1"}],"16:9");
+var serGenre=makeChips("serGenreRow",[
+  {label:"דרמה",value:"דרמה מרגשת"},
+  {label:"קומדיה",value:"קומדיה מצחיקה"},
+  {label:"מתח",value:"מתח ומסתורין"},
+  {label:"אקשן",value:"אקשן סוחף"},
+  {label:"ילדים ומשפחה",value:"סרט משפחתי חם לילדים ולמבוגרים"},
+  {label:"רומנטי",value:"רומנטי ועדין"},
+  {label:"מדע בדיוני",value:"מדע בדיוני עתידני"},
+  {label:"הרפתקאות",value:"הרפתקאות מרתקות"}],"הרפתקאות מרתקות");
+var serDur=makeChips("serDurRow",[
+  {label:"6 שניות",value:6},{label:"10 שניות",value:10},{label:"15 שניות",value:15}],10);
+var serUI=taskUI("ser");
+makeIdeas("serIdeas",[
+  {label:"האוצר של סבא — הרפתקה משפחתית", title:"האוצר של סבא", genre:"הרפתקאות מרתקות",
+   prompt:"שני אחים, הגדול אמיץ והקטן מצחיק ומפחד מהכול, מוצאים מפה ישנה של סבא ויוצאים לחפש אוצר קבור ליד הים. בדרך הם פוגשים דייג זקן שיודע את הסוד"},
+  {label:"השף מירושלים — דרמה מרגשת", title:"השף מירושלים", genre:"דרמה מרגשת",
+   prompt:"שף צעיר פותח מסעדה קטנה בשוק מחנה יהודה בירושלים, נלחם להצליח, וסבתא שלו מלמדת אותו את המתכון הסודי של המשפחה"},
+  {label:"החתול של המכולת — קומדיה", title:"החתול של המכולת", genre:"קומדיה מצחיקה",
+   prompt:"חתול שמן וחכם גר במכולת שכונתית ומנהל אותה בלילות: מסדר מדפים, רודף עכברים ומציל את בעל המכולת מצרות, בלי שהוא יידע"},
+  {label:"הבלשית והמכתב — מתח", title:"הבלשית והמכתב", genre:"מתח ומסתורין",
+   prompt:"בלשית צעירה מקבלת מכתב מסתורי בלי שם, ועוקבת אחרי רמזים ברחובות תל אביב בלילה עד שהיא מגלה מי שלח אותו ולמה"}
+],function(idea){
+  $("serTitleInput").value=idea.title;
+  $("serPrompt").value=idea.prompt;
+  if(idea.genre) serGenre.set(idea.genre);
+  runSeries();
+});
+$("vidToSeries").addEventListener("click", function(){
+  var t=$("vidPrompt").value.trim();
+  if(t && !$("serPrompt").value.trim()) $("serPrompt").value=t;
+  setStudio("series");
+});
+
+function serBeats(count){
+  var all={
+    2:[{t:"הפתיחה",beat:"היכרות עם הדמויות והעולם, והאירוע שמתחיל את כל הסיפור"},
+       {t:"הסיום הגדול",beat:"השיא והפתרון — הדמויות מצליחות וסוגרות את הסיפור ברגע מרגש"}],
+    3:[{t:"הפתיחה",beat:"היכרות עם הדמויות והעולם, והאירוע שמתחיל את כל הסיפור"},
+       {t:"ההסתבכות",beat:"הבעיה גדלה, הדמויות מנסות לפתור ומסתבכות, רגע של מתח ושיא"},
+       {t:"הסיום",beat:"הפתרון החכם, רגע מרגש וסגירת הסיפור"}],
+    4:[{t:"הפתיחה",beat:"היכרות עם הדמויות והעולם, והאירוע שמתחיל את כל הסיפור"},
+       {t:"המסע מתחיל",beat:"הדמויות יוצאות לדרך, פוגשות עזרה ומכשול ראשון"},
+       {t:"המשבר",beat:"הכול מסתבך, נראה שהכול אבוד, רגע השיא של הסיפור"},
+       {t:"הסיום",beat:"הפתרון, הניצחון ורגע מרגש שסוגר את הסיפור"}],
+    5:[{t:"הפתיחה",beat:"היכרות עם הדמויות והעולם, והאירוע שמתחיל את כל הסיפור"},
+       {t:"המסע מתחיל",beat:"הדמויות יוצאות לדרך ופוגשות דמות שעוזרת להן"},
+       {t:"ההסתבכות",beat:"הבעיה גדלה והדמויות מסתבכות יותר ויותר"},
+       {t:"השיא",beat:"רגע השיא — עימות גדול, נראה שהכול אבוד"},
+       {t:"הסיום",beat:"הפתרון החכם, הניצחון ורגע מרגש שסוגר את הסיפור"}]
+  };
+  return all[count]||all[3];
+}
+function serEpisodePrompt(series, ep){
+  var animated=/אנימציה|מצויר|קריקטורה|ציור/.test(series.story);
+  var style=animated
+    ? "סרטון אנימציה קולנועי באיכות גבוהה"
+    : "סרטון קולנועי ממש, צילום אמיתי של אנשים ומקומות אמיתיים (live action), לא אנימציה ולא ציור";
+  return style+" מתוך סדרת סרטים בשם \""+series.title+"\". ז'אנר: "+series.genre+
+    ". הסיפור והדמויות — אותן דמויות בדיוק, אותם בגדים, אותו עולם ואותו סגנון צילום בכל הפרקים: "+
+    series.story+". זה פרק "+ep.n+" מתוך "+series.episodes.length+" — \""+ep.title+"\": "+ep.beat+
+    ". המשך ישיר וטבעי של הפרק הקודם, תנועת מצלמה קולנועית חלקה, תאורה יפה, בלי טקסט על המסך ובלי כתוביות.";
+}
+function serAutoTitle(story){
+  var first=String(story).split(/[.\n،,;]/)[0].trim();
+  if(first.length>42) first=first.slice(0,42).trim()+"…";
+  return first||"הסדרה שלי";
+}
+function serEpUrl(ep){ return ep.objUrl||ep.url||""; }
+function serDoneEps(){
+  return serState?serState.episodes.filter(function(e){return e.status==="done"&&serEpUrl(e);}):[];
+}
+function serBadge(ep){
+  if(ep.status==="done"&&ep.kind==="real") return '<span class="epBadge real">סרטון ממש ✓</span>';
+  if(ep.status==="done") return '<span class="epBadge anim">אנימציה מהתמונה</span>';
+  if(ep.status==="creating") return '<span class="epBadge creating">נוצר עכשיו…</span>';
+  if(ep.status==="failed") return '<span class="epBadge failed">לא הצליח</span>';
+  return '<span class="epBadge">ממתין בתור</span>';
+}
+function serEpCardHtml(ep){
+  var tall=serState&&serState.format==="9:16";
+  var media;
+  if(ep.status==="done"&&serEpUrl(ep)){
+    media='<video controls playsinline preload="metadata" class="'+(tall?"tall":"")+'" style="aspect-ratio:'+
+      String(serState.format).replace(":","/")+'" src="'+esc(serEpUrl(ep))+'"></video>';
+  }else if(ep.status==="creating"){
+    media='<div class="epPlaceholder'+(tall?" tall":"")+'"><span class="spin"></span><span>יוצר את פרק '+ep.n+'…<br>זה לוקח כמה דקות, אפשר להישאר עצלנים</span></div>';
+  }else if(ep.status==="failed"){
+    media='<div class="epPlaceholder'+(tall?" tall":"")+'"><span>הפרק הזה לא הצליח הפעם.<br>לחצו ״נסה שוב״ והוא ייווצר מחדש.</span></div>';
+  }else{
+    media='<div class="epPlaceholder'+(tall?" tall":"")+'"><span>פרק '+ep.n+' מחכה בתור<br>וייווצר מיד אחרי הפרק הקודם</span></div>';
+  }
+  var actions="";
+  if(ep.status==="done"&&serEpUrl(ep)){
+    actions='<button type="button" class="againBtn" data-ser="play" data-n="'+ep.n+'">▶ נגן</button>'+
+      '<a class="dlBtn" data-ser="download" data-n="'+ep.n+'" href="'+esc(serEpUrl(ep))+'" download="'+esc(serEpFilename(ep))+'">הורד פרק</a>';
+    if(ep.kind!=="real")
+      actions+='<button type="button" class="againBtn" data-ser="retry" data-n="'+ep.n+'">נסה שוב סרטון ממש</button>';
+  }else if(ep.status==="failed"){
+    actions='<button type="button" class="dlBtn" data-ser="retry" data-n="'+ep.n+'">נסה שוב את הפרק</button>';
+  }
+  return '<div class="epHead"><span class="epNum">'+ep.n+'</span>'+
+    '<span class="epTitle">פרק '+ep.n+': '+esc(ep.title)+'</span>'+serBadge(ep)+'</div>'+
+    '<p class="epBeat">'+esc(ep.beat)+'</p>'+media+
+    (actions?'<div class="epActions">'+actions+'</div>':"");
+}
+function serRenderEpisodes(){
+  var wrap=$("serEpisodes"); wrap.innerHTML="";
+  if(!serState) return;
+  serState.episodes.forEach(function(ep){
+    var card=document.createElement("div");
+    card.className="epCard"; card.id="epCard-"+ep.n;
+    card.innerHTML=serEpCardHtml(ep);
+    wrap.appendChild(card);
+  });
+  serRenderProgress();
+}
+function serUpdateCard(ep){
+  var card=$("epCard-"+ep.n);
+  if(card) card.innerHTML=serEpCardHtml(ep);
+  serRenderProgress();
+}
+function serRenderProgress(){
+  var box=$("serProgress");
+  if(!serState||!serState.episodes.length){ box.classList.remove("show"); return; }
+  var done=serState.episodes.filter(function(e){return e.status==="done";}).length;
+  var total=serState.episodes.length;
+  box.classList.add("show");
+  $("serProgressCap").textContent="״"+serState.title+"״ — "+done+" מתוך "+total+" פרקים מוכנים";
+  $("serProgressFill").style.width=Math.round(done/total*100)+"%";
+  var has=serDoneEps().length>0;
+  $("serPlayerBox").classList.toggle("show", has||serTask.running);
+  $("serPlayAll").disabled=!has;
+  $("serDownloadAll").disabled=!has;
+  if(has&&serPlayIdx<0) serLoadInPlayer(serDoneEps()[0], false);
+}
+function serEpFilename(ep){
+  var base=String((serState?serState.title:"סדרה")+" פרק "+ep.n+" "+ep.title)
+    .replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g,"-").slice(0,60);
+  return base+"."+(ep.ext||"mp4");
+}
+function serLoadInPlayer(ep, autoplay){
+  if(!ep||!serEpUrl(ep)) return;
+  serPlayIdx=serState.episodes.indexOf(ep);
+  var player=$("serPlayer");
+  player.style.aspectRatio=String(serState.format).replace(":","/");
+  player.classList.toggle("tall", serState.format==="9:16");
+  if(player.getAttribute("data-ep")!==String(ep.n)||player.src.indexOf(serEpUrl(ep))===-1){
+    player.src=serEpUrl(ep);
+    player.setAttribute("data-ep", String(ep.n));
+  }
+  $("serNow").innerHTML="״"+esc(serState.title)+"״ · <span class=\"gold\">פרק "+ep.n+": "+esc(ep.title)+"</span>";
+  if(autoplay) player.play().catch(function(){});
+}
+$("serPlayer").addEventListener("ended", function(){
+  if(!serState) return;
+  for(var i=serPlayIdx+1;i<serState.episodes.length;i++){
+    var ep=serState.episodes[i];
+    if(ep.status==="done"&&serEpUrl(ep)){ serLoadInPlayer(ep,true); return; }
+  }
+  toast("נגמרה הסדרה. איזה כיף להיות עצלנים!");
+});
+$("serPlayAll").addEventListener("click", function(){
+  var done=serDoneEps();
+  if(!done.length){ toast("עדיין אין פרקים מוכנים"); return; }
+  serLoadInPlayer(done[0], true);
+  $("serPlayer").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("serAgain").addEventListener("click", function(){
+  if(serTask.running){ toast("חכו שהסדרה תסתיים, או בטלו אותה"); return; }
+  $("serPrompt").value=""; $("serTitleInput").value="";
+  $("serPrompt").focus();
+  window.scrollTo({top:0,behavior:"smooth"});
+  var sec=$("studio-series"); if(sec) sec.scrollTop=0;
+});
+function serEpFile(ep){
+  if(!ep.blob) return null;
+  var blob=ep.blob;
+  if(!blob.type) blob=new Blob([blob],{type:"video/"+(ep.ext||"mp4")});
+  return fileFromBlob(blob, serEpFilename(ep));
+}
+$("serDownloadAll").addEventListener("click", function(){
+  var done=serDoneEps();
+  if(!done.length){ toast("עדיין אין פרקים מוכנים להורדה"); return; }
+  var files=done.map(serEpFile).filter(Boolean);
+  if(files.length===done.length&&inRestrictedBrowser()&&navigator.canShare){
+    var can=false;
+    try{ can=navigator.canShare({files:files}); }catch(e){}
+    if(can){
+      toast("בחרו שמירה / הורדה מהרשימה");
+      navigator.share({files:files,title:serState.title}).catch(function(e){
+        if(e&&e.name!=="AbortError") toast("השיתוף נכשל — הורידו כל פרק בנפרד");
+      });
+      return;
+    }
+  }
+  var withBlob=done.filter(function(e){return e.blob;});
+  if(!withBlob.length){
+    toast("לחצו ״הורד פרק״ על כל פרק — הוא ייפתח ותוכלו לשמור אותו");
+    return;
+  }
+  toast("מוריד "+withBlob.length+" פרקים — בדקו בתיקיית ההורדות");
+  withBlob.forEach(function(ep,i){
+    setTimeout(function(){ anchorDownload(ep.blob, serEpFilename(ep)); }, i*900);
+  });
+  if(withBlob.length<done.length)
+    setTimeout(function(){ toast("את שאר הפרקים הורידו אחד־אחד עם ״הורד פרק״"); }, withBlob.length*900+600);
+});
+$("serEpisodes").addEventListener("click", function(e){
+  var el=e.target.closest?e.target.closest("[data-ser]"):null;
+  if(!el||!serState) return;
+  var ep=serState.episodes.filter(function(x){return x.n===Number(el.getAttribute("data-n"));})[0];
+  if(!ep) return;
+  var action=el.getAttribute("data-ser");
+  if(action==="play"){
+    serLoadInPlayer(ep,true);
+    $("serPlayer").scrollIntoView({behavior:"smooth",block:"center"});
+  }else if(action==="retry"){
+    retryEpisode(ep);
+  }else if(action==="download"){
+    if(ep.blob){
+      var f=serEpFile(ep);
+      if(inRestrictedBrowser()&&canShareFile(f)){
+        e.preventDefault();
+        toast("בחרו שמירה / הורדה מהרשימה");
+        navigator.share({files:[f],title:serState.title+" פרק "+ep.n}).catch(function(err){
+          if(err&&err.name!=="AbortError") anchorDownload(ep.blob, serEpFilename(ep));
+        });
+      }else toast("ההורדה התחילה — בדקו בתיקיית ההורדות ✓");
+    }else if(ep.url){
+      el.target="_blank"; el.rel="noopener";
+      toast("הפרק נפתח — לחצו על ⋮ ואז הורדה, או לחיצה ארוכה ושמירה");
+      serPrefetchBlob(ep);
+    }
+  }
+});
+function serPrefetchBlob(ep){
+  if(ep.blob||!ep.url||ep.url.indexOf("blob:")===0) return;
+  fetchBlob(ep.url).then(function(blob){
+    ep.blob=blob;
+    if(blob.type&&blob.type.indexOf("webm")>-1) ep.ext="webm";
+    else if(blob.type&&blob.type.indexOf("mp4")>-1) ep.ext="mp4";
+    if(ep.objUrl) URL.revokeObjectURL(ep.objUrl);
+    ep.objUrl=URL.createObjectURL(blob);
+    if(ep.creationId) mediaPut(ep.creationId, blob);
+    serUpdateCard(ep);
+  }).catch(function(){});
+}
+function serSaveMeta(){
+  if(!serState) return;
+  try{
+    localStorage.setItem(SER_KEY, JSON.stringify({
+      title:serState.title, story:serState.story, genre:serState.genre,
+      format:serState.format, duration:serState.duration,
+      episodes:serState.episodes.map(function(ep){
+        return {n:ep.n,title:ep.title,beat:ep.beat,prompt:ep.prompt,
+          status:ep.status==="done"?"done":(ep.status==="failed"?"failed":"waiting"),
+          kind:ep.kind||null,url:(ep.url&&ep.url.indexOf("blob:")!==0)?ep.url:null,
+          ext:ep.ext||"mp4",creationId:ep.creationId||null};
+      })
+    }));
+  }catch(e){}
+}
+function serRestore(){
+  var raw=null;
+  try{ raw=localStorage.getItem(SER_KEY); }catch(e){}
+  if(!raw) return;
+  var d=null; try{ d=JSON.parse(raw); }catch(e){}
+  if(!d||!d.episodes||!d.episodes.length) return;
+  if(!d.episodes.some(function(e){return e.status==="done";})) return;
+  serState={id:"ser-restored",title:d.title||"הסדרה שלי",story:d.story||"",
+    genre:d.genre||"הרפתקאות מרתקות",format:d.format||"16:9",duration:d.duration||10,
+    episodes:d.episodes.map(function(ep){
+      return {n:ep.n,title:ep.title,beat:ep.beat,prompt:ep.prompt,
+        status:ep.status,kind:ep.kind,url:ep.url,ext:ep.ext||"mp4",
+        creationId:ep.creationId,blob:null,objUrl:null};
+    })};
+  $("serTitleInput").value=serState.title;
+  $("serPrompt").value=serState.story;
+  serCount.set(serState.episodes.length);
+  serFormat.set(serState.format);
+  serGenre.set(serState.genre);
+  serDur.set(serState.duration);
+  serRenderEpisodes();
+  serState.episodes.forEach(function(ep){
+    if(ep.status!=="done") return;
+    if(ep.creationId){
+      mediaGet(ep.creationId).then(function(blob){
+        if(blob){
+          ep.blob=blob;
+          if(ep.objUrl) URL.revokeObjectURL(ep.objUrl);
+          ep.objUrl=URL.createObjectURL(blob);
+          serUpdateCard(ep);
+          if(serPlayIdx===serState.episodes.indexOf(ep)) serLoadInPlayer(ep,false);
+        }else serPrefetchBlob(ep);
+      });
+    }else serPrefetchBlob(ep);
+  });
+}
+async function serCreateEpisode(ep){
+  ep.status="creating"; ep.kind=null;
+  serUpdateCard(ep);
+  var prefix="פרק "+ep.n+" מתוך "+serState.episodes.length+" — "+ep.title+": ";
+  function onUpdate(m){ serUI.update(prefix+m); }
+  var url=null, lastErr=null;
+  for(var attempt=1;attempt<=2&&!url;attempt++){
+    try{
+      url=await serverVideoFor(serTask, ep.prompt, serState.duration, serState.format,
+        onUpdate, Date.now()+8*60*1000);
+    }catch(e){
+      if(serTask.cancelled||(e&&e.message==="cancelled")) throw new Error("cancelled");
+      lastErr=e;
+      var msg=(e&&e.message)||"";
+      if(attempt<2&&!/quota|limit|429/i.test(msg)){
+        onUpdate("מנסה שוב ליצור סרטון ממש…");
+        await sleep(4000);
+      }
+    }
+  }
+  if(url){
+    ep.url=url; ep.ext="mp4"; ep.kind="real"; ep.status="done";
+    var creation={id:ep.creationId||("c"+Date.now().toString(36)+ep.n),type:"video",
+      title:serState.title+" — פרק "+ep.n+": "+ep.title,prompt:ep.prompt,
+      url:url,ext:"mp4",createdAt:Date.now()};
+    ep.creationId=creation.id;
+    saveCreation(creation);
+    serUpdateCard(ep); serSaveMeta();
+    serPrefetchBlob(ep);
+    if(serPlayIdx<0) serLoadInPlayer(ep,true);
+    return;
+  }
+  /* Real engine could not deliver this episode: animation from a
+     generated image, clearly badged, retryable as a real movie. */
+  onUpdate("יוצר אנימציה מהתמונה לפרק הזה…");
+  try{
+    var local=await makeLocalVideo(ep.prompt,{
+      task:serTask, aspect:serState.format, durSec:serState.duration,
+      title:serState.title+" — פרק "+ep.n+": "+ep.title,
+      imagePrompt:serState.story+". "+ep.beat,
+      onUpdate:onUpdate
+    });
+    ep.blob=local.blob; ep.objUrl=local.url; ep.url=null;
+    ep.ext=local.ext; ep.kind="anim"; ep.status="done";
+    var creation2={id:ep.creationId||("c"+Date.now().toString(36)+ep.n),type:"video",
+      title:serState.title+" — פרק "+ep.n+": "+ep.title,prompt:ep.prompt,
+      ext:local.ext,createdAt:Date.now()};
+    ep.creationId=creation2.id;
+    saveCreation(creation2, local.blob);
+    serUpdateCard(ep); serSaveMeta();
+    if(serPlayIdx<0) serLoadInPlayer(ep,true);
+  }catch(e){
+    if(serTask.cancelled||(e&&e.message==="cancelled")) throw new Error("cancelled");
+    ep.status="failed";
+    serUpdateCard(ep); serSaveMeta();
+  }
+}
+async function retryEpisode(ep){
+  if(serTask.running){ toast("חכו שהפרק הנוכחי יסתיים"); return; }
+  serTask.running=true; serTask.cancelled=false;
+  $("serBtn").disabled=true;
+  serUI.onCancel(function(){ serTask.cancelled=true; if(serTask.ctrl) serTask.ctrl.abort(); serUI.update("מבטל…"); });
+  serUI.show("יוצר מחדש את פרק "+ep.n+"…", true);
+  try{
+    await serCreateEpisode(ep);
+    serUI.hide();
+    toast(ep.status==="done"
+      ? (ep.kind==="real"?"פרק "+ep.n+" מוכן — סרטון ממש ✓":"פרק "+ep.n+" מוכן כאנימציה")
+      : "פרק "+ep.n+" לא הצליח הפעם — נסו שוב");
+  }catch(e){
+    ep.status="failed"; serUpdateCard(ep); serSaveMeta();
+    serUI.hide(); toast("בוטל. אפשר לנסות שוב את הפרק.");
+  }finally{
+    serTask.running=false; $("serBtn").disabled=false;
+    serRenderProgress();
+  }
+}
+async function runSeries(){
+  if(serTask.running){ toast("הסדרה כבר נוצרת — פרק אחרי פרק"); return; }
+  var story=$("serPrompt").value.trim();
+  if(!story){ toast("כתבו במשפט־שניים מה הסיפור ומי הדמויות"); $("serPrompt").focus(); return; }
+  var title=$("serTitleInput").value.trim()||serAutoTitle(story);
+  var count=Number(serCount.get())||3;
+  serState={id:"ser"+Date.now().toString(36),title:title,story:story,
+    genre:serGenre.get(),format:serFormat.get(),duration:Number(serDur.get())||10,
+    episodes:serBeats(count).map(function(b,i){
+      return {n:i+1,title:b.t,beat:b.beat,prompt:"",status:"waiting",
+        kind:null,url:null,blob:null,objUrl:null,ext:"mp4",creationId:null};
+    })};
+  serState.episodes.forEach(function(ep){ ep.prompt=serEpisodePrompt(serState,ep); });
+  serPlayIdx=-1;
+  var player=$("serPlayer");
+  player.removeAttribute("src"); player.removeAttribute("data-ep");
+  try{ player.load(); }catch(e){}
+  $("serNow").textContent="";
+  serRenderEpisodes();
+  serSaveMeta();
+  serTask.running=true; serTask.cancelled=false;
+  $("serBtn").disabled=true;
+  serUI.onCancel(function(){ serTask.cancelled=true; if(serTask.ctrl) serTask.ctrl.abort(); serUI.update("מבטל את הסדרה…"); });
+  serUI.show("מתכנן את ״"+title+"״ — "+count+" פרקים, פרק אחרי פרק…", true);
+  $("serEpisodes").scrollIntoView({behavior:"smooth",block:"start"});
+  try{
+    for(var i=0;i<serState.episodes.length;i++){
+      if(serTask.cancelled) throw new Error("cancelled");
+      await serCreateEpisode(serState.episodes[i]);
+    }
+    serUI.hide();
+    var done=serDoneEps().length, real=serState.episodes.filter(function(e){return e.kind==="real";}).length;
+    if(done===serState.episodes.length){
+      toast(real===done
+        ? "הסדרה ״"+title+"״ מוכנה — "+done+" סרטים ממש! נשמרה ביצירות שלי"
+        : "הסדרה ״"+title+"״ מוכנה — "+done+" פרקים. נשמרה ביצירות שלי");
+      confetti();
+    }else{
+      toast("הסדרה מוכנה חלקית — "+done+" מתוך "+serState.episodes.length+" פרקים. את החסרים אפשר לנסות שוב");
+    }
+    var first=serDoneEps()[0];
+    if(first) serLoadInPlayer(first,false);
+    $("serPlayerBox").scrollIntoView({behavior:"smooth",block:"center"});
+  }catch(e){
+    serState.episodes.forEach(function(ep){
+      if(ep.status==="creating"){ ep.status="waiting"; serUpdateCard(ep); }
+    });
+    serSaveMeta();
+    serUI.hide();
+    toast("הסדרה בוטלה. הפרקים שכבר נוצרו נשמרו.");
+  }finally{
+    serTask.running=false; $("serBtn").disabled=false;
+    serRenderProgress();
+  }
+}
+$("serBtn").addEventListener("click", runSeries);
+serRestore();
 
 /* ---------- image studio ---------- */
 var imgTask={cancelled:false, ctrl:null, running:false, url:null, blob:null, title:""};
@@ -2694,7 +3242,7 @@ $("botDownload").addEventListener("click", function(){
 (function(){
   var wrap=$("homeCards");
   HOME_CARDS.forEach(function(card){
-    var b=document.createElement("button"); b.type="button"; b.className="card";
+    var b=document.createElement("button"); b.type="button"; b.className="card"+(card.featured?" featured":"");
     b.innerHTML='<span class="ic">'+ICONS[card.id]+'</span><span class="t">'+card.t+'</span><span class="d">'+card.d+'</span><span class="go">'+card.go+"</span>";
     b.addEventListener("click", function(){ setStudio(card.id); });
     wrap.appendChild(b);
@@ -2908,6 +3456,7 @@ var HOME_PLACEHOLDERS={
   game:"למשל: משחק נחש צבעוני עם ניקוד וכפתורי מגע לנייד…",
   app:"למשל: אפליקציית מתכונים עם חיפוש, קטגוריות ומועדפים…",
   video:"למשל: רחפן טס מעל ירושלים בשקיעה, אור זהוב, תנועה קולנועית…",
+  series:"למשל: סדרה על שני אחים שמחפשים אוצר של סבא ליד הים, 3 פרקים, פורמט רחב…",
   image:"למשל: אריה מלכותי עם כתר זהב על רקע שחור, תאורה דרמטית…"
 };
 document.querySelectorAll("#homeTypeRow button").forEach(function(b){
@@ -2922,6 +3471,7 @@ document.querySelectorAll("#homeTypeRow button").forEach(function(b){
 });
 function detectHomeType(text){
   if(homeType!=="auto") return homeType;
+  if(/סדרה|סדרת|פרקים|עונה|סרטים/.test(text)) return "series";
   if(/סרטון|וידאו|קליפ|אנימציה|רחפן טס|מצלמה טסה/.test(text)) return "video";
   if(/תמונה|ציור|צייר|לוגו|איור|פוסטר/.test(text)) return "image";
   if(/משחק|נחש|snake|פאקמן|טטריס|קפיצה|מרוץ/i.test(text)) return "game";
@@ -2933,7 +3483,11 @@ function submitHomePrompt(){
   if(!text){ toast("כתבו משפט אחד — מה ליצור?"); $("homePrompt").focus(); return; }
   var type=detectHomeType(text);
   $("homePrompt").value="";
-  if(type==="video"){
+  if(type==="series"){
+    $("serPrompt").value=text;
+    setStudio("series");
+    runSeries();
+  }else if(type==="video"){
     $("vidPrompt").value=text;
     setStudio("video");
     runVideo();
